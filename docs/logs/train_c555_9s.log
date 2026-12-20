@@ -1,0 +1,20 @@
+语料：/root/autodl-tmp/wiki/c4_9.txt
+语料 1 篇，开始编码……
+从编码缓存加载 /root/autodl-tmp/wiki/c4_9.txt.tokens.npy  (693.3M tokens)
+/root/autodl-tmp/traceformer/tools/train_bpe.py:147: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  data = torch.from_numpy(np.asarray(arr, dtype=np.int32)).long().to(device)
+语料 693,282,503 tokens（693.3M），词表 16384，编码耗时 3s
+训练 665,551,202 / 验证 27,731,301   均匀猜测 bpc=14.00
+模型 150,037,248 参数   d=768 L=12 seg=64 seq=512 batch=4
+  step      1  train=9.875  val_bpc=14.178  best=14.178  (1735 ms/step)  ← 存盘
+  step   1000  train=7.366  val_bpc=9.962  best=9.962  (891 ms/step)  ← 存盘
+  step   2000  train=6.406  val_bpc=9.084  best=9.084  (893 ms/step)  ← 存盘
+  step   3000  train=6.155  val_bpc=8.470  best=8.470  (891 ms/step)  ← 存盘
+  step   4000  train=5.633  val_bpc=8.249  best=8.249  (892 ms/step)  ← 存盘
+  step   5000  train=5.715  val_bpc=8.027  best=8.027  (892 ms/step)  ← 存盘
+  step   6000  train=5.520  val_bpc=7.768  best=7.768  (892 ms/step)  ← 存盘
+  step   7000  train=5.433  val_bpc=7.669  best=7.669  (892 ms/step)  ← 存盘
+  step   8000  train=5.067  val_bpc=7.514  best=7.514  (892 ms/step)  ← 存盘
+  step   9000  train=5.075  val_bpc=7.468  best=7.468  (892 ms/step)  ← 存盘
+  step  10000  train=5.226  val_bpc=7.379  best=7.379  (892 ms/step)  ← 存盘
+  step  11000  train=5.085  val_bpc=7.334  best=7.334  (891 ms/step)  ← 存盘

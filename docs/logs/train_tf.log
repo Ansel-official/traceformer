@@ -1,0 +1,40 @@
+语料：/root/autodl-tmp/wiki/c4_all.txt
+语料 1 篇，开始编码……
+编码缓存已存 /root/autodl-tmp/wiki/c4_all.txt.tokens.npy
+语料 231,123,466 tokens（231.1M），词表 16384，编码耗时 553s
+训练 221,878,527 / 验证 9,244,939   均匀猜测 bpc=14.00
+模型 126,260,736 参数   d=768 L=12 seg=64 seq=512 batch=8
+  step      1  train=9.839  val_bpc=13.925  best=13.925  (812 ms/step)  ← 存盘
+  step   1000  train=7.306  val_bpc=10.462  best=10.462  (92 ms/step)  ← 存盘
+  step   2000  train=6.643  val_bpc=9.632  best=9.632  (92 ms/step)  ← 存盘
+  step   3000  train=6.318  val_bpc=9.145  best=9.145  (93 ms/step)  ← 存盘
+  step   4000  train=6.038  val_bpc=8.857  best=8.857  (93 ms/step)  ← 存盘
+  step   5000  train=5.906  val_bpc=8.714  best=8.714  (93 ms/step)  ← 存盘
+  step   6000  train=6.168  val_bpc=8.664  best=8.664  (93 ms/step)  ← 存盘
+  step   7000  train=6.050  val_bpc=8.680  best=8.664  (93 ms/step)
+  step   8000  train=6.087  val_bpc=8.738  best=8.664  (93 ms/step)
+  step   9000  train=6.184  val_bpc=8.777  best=8.664  (93 ms/step)
+  step  10000  train=6.135  val_bpc=8.798  best=8.664  (92 ms/step)
+  step  11000  train=6.227  val_bpc=8.805  best=8.664  (92 ms/step)
+  step  12000  train=6.201  val_bpc=8.811  best=8.664  (92 ms/step)
+  step  13000  train=6.160  val_bpc=8.839  best=8.664  (92 ms/step)
+  step  14000  train=6.089  val_bpc=8.815  best=8.664  (92 ms/step)
+  step  15000  train=5.933  val_bpc=8.803  best=8.664  (92 ms/step)
+  step  16000  train=5.980  val_bpc=8.781  best=8.664  (92 ms/step)
+  step  17000  train=5.959  val_bpc=8.709  best=8.664  (92 ms/step)
+  step  18000  train=5.972  val_bpc=8.671  best=8.664  (92 ms/step)
+  step  19000  train=6.037  val_bpc=8.614  best=8.614  (92 ms/step)  ← 存盘
+  step  20000  train=6.028  val_bpc=8.573  best=8.573  (92 ms/step)  ← 存盘
+  step  21000  train=5.943  val_bpc=8.529  best=8.529  (92 ms/step)  ← 存盘
+  step  22000  train=5.859  val_bpc=8.473  best=8.473  (92 ms/step)  ← 存盘
+  step  23000  train=5.840  val_bpc=8.432  best=8.432  (92 ms/step)  ← 存盘
+  step  24000  train=5.726  val_bpc=8.391  best=8.391  (92 ms/step)  ← 存盘
+  step  25000  train=5.679  val_bpc=8.369  best=8.369  (92 ms/step)  ← 存盘
+  step  26000  train=5.817  val_bpc=8.344  best=8.344  (92 ms/step)  ← 存盘
+  step  27000  train=5.509  val_bpc=8.326  best=8.326  (92 ms/step)  ← 存盘
+  step  28000  train=5.807  val_bpc=8.315  best=8.315  (92 ms/step)  ← 存盘
+  step  29000  train=5.822  val_bpc=8.312  best=8.312  (92 ms/step)  ← 存盘
+  step  30000  train=5.640  val_bpc=8.312  best=8.312  (92 ms/step)
+
+✅ /root/autodl-tmp/traceformer/checkpoints/transformer_150m_3080.pt  126,260,736 参数  best bpc 8.312  2767s
+（字符级基线是 1.853 bpc / 2109 词表 —— 注意两者词表不同，bpc 不能直接横比，要看生成质量和 bits/字符）

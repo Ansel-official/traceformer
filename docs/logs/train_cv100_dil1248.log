@@ -1,0 +1,22 @@
+语料：/root/autodl-tmp/wiki/c4_9.txt
+语料 1 篇，开始编码……
+编码缓存已存 /root/autodl-tmp/wiki/c4_9.txt.tokens.npy
+语料 693,282,503 tokens（693.3M），词表 16384，编码耗时 1738s
+训练 665,551,202 / 验证 27,731,301   均匀猜测 bpc=14.00
+模型 150,037,248 参数   d=768 L=12 seg=64 seq=512 batch=8
+  step      1  train=9.860  val_bpc=14.204  best=14.204  (1965 ms/step)  ← 存盘
+  step   1000  train=7.321  val_bpc=10.300  best=10.300  (617 ms/step)  ← 存盘
+  step   2000  train=6.655  val_bpc=9.206  best=9.206  (617 ms/step)  ← 存盘
+  step   3000  train=6.270  val_bpc=8.570  best=8.570  (618 ms/step)  ← 存盘
+  step   4000  train=5.823  val_bpc=8.319  best=8.319  (618 ms/step)  ← 存盘
+  step   5000  train=5.575  val_bpc=7.984  best=7.984  (618 ms/step)  ← 存盘
+  step   6000  train=5.431  val_bpc=7.795  best=7.795  (618 ms/step)  ← 存盘
+  step   7000  train=5.395  val_bpc=7.701  best=7.701  (618 ms/step)  ← 存盘
+  step   8000  train=5.212  val_bpc=7.546  best=7.546  (618 ms/step)  ← 存盘
+  step   9000  train=5.278  val_bpc=7.466  best=7.466  (618 ms/step)  ← 存盘
+  step  10000  train=5.233  val_bpc=7.410  best=7.410  (618 ms/step)  ← 存盘
+  step  11000  train=5.181  val_bpc=7.312  best=7.312  (618 ms/step)  ← 存盘
+  step  12000  train=4.912  val_bpc=7.243  best=7.243  (618 ms/step)  ← 存盘
+  step  13000  train=5.081  val_bpc=7.175  best=7.175  (618 ms/step)  ← 存盘
+  step  14000  train=4.993  val_bpc=7.126  best=7.126  (618 ms/step)  ← 存盘
+  step  15000  train=4.886  val_bpc=7.080  best=7.080  (618 ms/step)  ← 存盘

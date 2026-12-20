@@ -76,6 +76,11 @@ class TinyTraceformerLM(_LMBase):
     def __init__(self, cfg):
         super().__init__(cfg)
         self.blocks = nn.ModuleList([GridMemoryLayer(cfg) for _ in range(cfg.n_layers)])
+        _cyc = tuple(getattr(cfg, "conv_dilation_cycle", ()) or ())
+        if _cyc:
+            for _i, _blk in enumerate(self.blocks):
+                if getattr(_blk, "conv", None) is not None:
+                    _blk.conv.set_dilation(int(_cyc[_i % len(_cyc)]))
         self.memory = GridMemory(cfg)                         # 全模型共享一块记忆板
 
     def forward(self, idx: torch.Tensor, collect_stats: bool = False, levels=None,

@@ -1,0 +1,42 @@
+语料：/root/autodl-tmp/wiki/c4_all.txt
+语料 1 篇，开始编码……
+从编码缓存加载 /root/autodl-tmp/wiki/c4_all.txt.tokens.npy  (231.1M tokens)
+/root/autodl-tmp/traceformer/tools/train_bpe.py:147: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  data = torch.from_numpy(np.asarray(arr, dtype=np.int32)).long().to(device)
+语料 231,123,466 tokens（231.1M），词表 16384，编码耗时 1s
+训练 221,878,527 / 验证 9,244,939   均匀猜测 bpc=14.00
+模型 340,632,576 参数   d=1024 L=16 seg=64 seq=512 batch=8
+  step      1  train=9.919  val_bpc=14.267  best=14.267  (1475 ms/step)  ← 存盘
+  step   1000  train=7.439  val_bpc=10.609  best=10.609  (400 ms/step)  ← 存盘
+  step   2000  train=6.532  val_bpc=9.414  best=9.414  (400 ms/step)  ← 存盘
+  step   3000  train=6.115  val_bpc=8.755  best=8.755  (400 ms/step)  ← 存盘
+  step   4000  train=5.775  val_bpc=8.268  best=8.268  (400 ms/step)  ← 存盘
+  step   5000  train=5.440  val_bpc=7.936  best=7.936  (399 ms/step)  ← 存盘
+  step   6000  train=5.736  val_bpc=7.690  best=7.690  (399 ms/step)  ← 存盘
+  step   7000  train=5.425  val_bpc=7.576  best=7.576  (399 ms/step)  ← 存盘
+  step   8000  train=5.179  val_bpc=7.393  best=7.393  (399 ms/step)  ← 存盘
+  step   9000  train=5.323  val_bpc=7.327  best=7.327  (399 ms/step)  ← 存盘
+  step  10000  train=5.271  val_bpc=7.180  best=7.180  (399 ms/step)  ← 存盘
+  step  11000  train=5.209  val_bpc=7.096  best=7.096  (398 ms/step)  ← 存盘
+  step  12000  train=5.153  val_bpc=7.009  best=7.009  (398 ms/step)  ← 存盘
+  step  13000  train=5.095  val_bpc=6.975  best=6.975  (398 ms/step)  ← 存盘
+  step  14000  train=4.826  val_bpc=6.927  best=6.927  (398 ms/step)  ← 存盘
+  step  15000  train=4.786  val_bpc=6.845  best=6.845  (398 ms/step)  ← 存盘
+  step  16000  train=4.674  val_bpc=6.803  best=6.803  (398 ms/step)  ← 存盘
+  step  17000  train=4.703  val_bpc=6.747  best=6.747  (398 ms/step)  ← 存盘
+  step  18000  train=4.813  val_bpc=6.686  best=6.686  (397 ms/step)  ← 存盘
+  step  19000  train=4.757  val_bpc=6.667  best=6.667  (394 ms/step)  ← 存盘
+  step  20000  train=4.613  val_bpc=6.596  best=6.596  (392 ms/step)  ← 存盘
+  step  21000  train=4.781  val_bpc=6.567  best=6.567  (390 ms/step)  ← 存盘
+  step  22000  train=4.582  val_bpc=6.562  best=6.562  (388 ms/step)  ← 存盘
+  step  23000  train=4.682  val_bpc=6.527  best=6.527  (386 ms/step)  ← 存盘
+  step  24000  train=4.358  val_bpc=6.499  best=6.499  (384 ms/step)  ← 存盘
+  step  25000  train=4.442  val_bpc=6.477  best=6.477  (382 ms/step)  ← 存盘
+  step  26000  train=4.652  val_bpc=6.467  best=6.467  (380 ms/step)  ← 存盘
+  step  27000  train=4.142  val_bpc=6.458  best=6.458  (378 ms/step)  ← 存盘
+  step  28000  train=4.747  val_bpc=6.451  best=6.451  (377 ms/step)  ← 存盘
+  step  29000  train=4.666  val_bpc=6.450  best=6.450  (375 ms/step)  ← 存盘
+  step  30000  train=4.448  val_bpc=6.450  best=6.450  (375 ms/step)  ← 存盘
+
+✅ /root/autodl-tmp/traceformer/checkpoints/grid_340m_dil1248.pt  340,632,576 参数  best bpc 6.450  11258s
+（字符级基线是 1.853 bpc / 2109 词表 —— 注意两者词表不同，bpc 不能直接横比，要看生成质量和 bits/字符）

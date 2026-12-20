@@ -1,0 +1,28 @@
+语料：/root/autodl-tmp/wiki/c4_all.txt
+语料 1 篇，开始编码……
+从编码缓存加载 /root/autodl-tmp/wiki/c4_all.txt.tokens.npy  (231.1M tokens)
+/root/autodl-tmp/traceformer/tools/train_bpe.py:118: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  data = torch.from_numpy(np.asarray(arr, dtype=np.int32)).long().to(device)
+语料 231,123,466 tokens（231.1M），词表 16384，编码耗时 3s
+训练 221,878,527 / 验证 9,244,939   均匀猜测 bpc=14.00
+从 transformer_150m_3080.pt 续训（之前 best 8.312）
+模型 126,260,736 参数   d=768 L=12 seg=64 seq=512 batch=8
+  step      1  train=5.732  val_bpc=8.315  best=8.315  (675 ms/step)  ← 存盘
+  step   2000  train=5.775  val_bpc=8.420  best=8.315  (91 ms/step)
+  step   4000  train=5.633  val_bpc=8.374  best=8.315  (91 ms/step)
+  step   6000  train=5.954  val_bpc=8.326  best=8.315  (91 ms/step)
+  step   8000  train=5.662  val_bpc=8.257  best=8.257  (91 ms/step)  ← 存盘
+  step  10000  train=5.746  val_bpc=8.239  best=8.239  (91 ms/step)  ← 存盘
+  step  12000  train=5.757  val_bpc=8.191  best=8.191  (91 ms/step)  ← 存盘
+  step  14000  train=5.604  val_bpc=8.150  best=8.150  (91 ms/step)  ← 存盘
+  step  16000  train=5.472  val_bpc=8.148  best=8.148  (92 ms/step)  ← 存盘
+  step  18000  train=5.571  val_bpc=8.133  best=8.133  (92 ms/step)  ← 存盘
+  step  20000  train=5.607  val_bpc=8.078  best=8.078  (92 ms/step)  ← 存盘
+  step  22000  train=5.499  val_bpc=7.999  best=7.999  (92 ms/step)  ← 存盘
+  step  24000  train=5.401  val_bpc=7.974  best=7.974  (92 ms/step)  ← 存盘
+  step  26000  train=5.468  val_bpc=7.894  best=7.894  (92 ms/step)  ← 存盘
+  step  28000  train=5.352  val_bpc=7.778  best=7.778  (92 ms/step)  ← 存盘
+  step  30000  train=5.211  val_bpc=7.700  best=7.700  (92 ms/step)  ← 存盘
+
+✅ /root/autodl-tmp/traceformer/checkpoints/transformer_150m_3080_b.pt  126,260,736 参数  best bpc 7.700  2752s
+（字符级基线是 1.853 bpc / 2109 词表 —— 注意两者词表不同，bpc 不能直接横比，要看生成质量和 bits/字符）

@@ -29,6 +29,14 @@ class GridMemoryLayer(nn.Module):
         self.norm2 = nn.LayerNorm(cfg.d_model)
         self.ffn = FeedForward(cfg.d_model, cfg.d_ff)
         self.drop = nn.Dropout(cfg.dropout)
+        # 与 GridOnly 对齐：可选因果卷积（dilation cycle 同 GridOnly）
+        _cyc = tuple(getattr(cfg, "conv_dilation_cycle", ()) or ())
+        self.conv = None
+        if _cyc:
+            from .noattn import CausalConvMixer
+            self.conv = CausalConvMixer(
+                cfg.d_model, k=int(getattr(cfg, "conv_kernel", 5)),
+                dilation=int(getattr(cfg, "conv_dilation", 1)))
 
     def forward(
         self,
@@ -38,6 +46,8 @@ class GridMemoryLayer(nn.Module):
         anchor_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
         # 同样的残差骨架，只是注意力只看 L1 + top-k 记忆槽
+        if self.conv is not None:
+            x = x + self.drop(self.conv(x))                          # 段内因果卷积（对齐 GridOnly）
         x = x + self.drop(self.attn(self.norm1(x), mem, mem_mask, anchor_mask))   # [B,T,D]
         x = x + self.drop(self.ffn(self.norm2(x)))                   # [B,T,D]
         return x
