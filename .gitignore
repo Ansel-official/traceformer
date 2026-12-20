@@ -1,0 +1,7 @@
+﻿__pycache__/
+*.pyc
+checkpoints/
+.work/
+data/
+*.pt
+*.tar.gz
