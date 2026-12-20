@@ -1,0 +1,1 @@
+{"ts": "20261216_125456", "tag": "self_20261216_125456", "n_docs": 1, "chars": 700, "steps": 60, "lr": 5e-05, "ckpt": "checkpoints\\grid_c4_xl.pt", "corpus": "D:\\Backup\\Documents\\deepseek-harness\\default-workspace\\traceformer\\data\\webcorpus\\self_20261216_125456.txt"}

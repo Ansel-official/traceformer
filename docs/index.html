@@ -10,7 +10,7 @@ table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;paddin
 <p class="small">Trace Infer · Grid Core · Amphibolite · Aero Plasma — MIT License · © 2026 Ansel</p>
 <h2>论文</h2>
 <ul>
-<li><a href="42-paper-v1.0.docx">论文（Word）</a> · <a href="42-paper-v1.0.md">论文（Markdown）</a></li>
+<li><a href="42-paper-v1.0.pdf">论文（PDF）</a> · <a href="42-paper-v1.0.docx">论文（Word）</a> · <a href="42-paper-v1.0.md">论文（Markdown）</a></li>
 <li><a href="40-final-results.md">最终结果</a> · <a href="36-trace-infer-architecture.md">架构</a> · <a href="41-models-and-modules.md">模型与板块总表</a></li>
 </ul>
 <h2>仓库</h2>
@@ -27,4 +27,21 @@ table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;paddin
 <tr><td>150M</td><td><b>5.751</b>（3 seed 均值）</td><td>5.774（2 seed 均值）</td><td>Trace 好 0.023</td></tr>
 <tr><td>290M</td><td><b>5.658</b></td><td>5.666</td><td>Trace 好 0.008</td></tr></table>
 <p class="small">自检：180 tests OK · 安全红队 133 条 0 漏 · pipeline_metrics 5/5</p>
+<h2>AA 式加权评分（自评，2026-12-20）</h2>
+<table><tr><th>模型</th><th>bpc</th><th>ms/step</th><th>总分</th></tr>
+<tr><td><b>Trace 150M</b></td><td>5.751</td><td>57</td><td><b>87.1</b></td></tr>
+<tr><td>Transformer 126M</td><td>5.774</td><td>52</td><td>77.9</td></tr>
+<tr><td><b>Trace 340M</b></td><td>5.658</td><td>89</td><td><b>73.1</b></td></tr>
+<tr><td>Transformer 290M</td><td>5.666</td><td>110</td><td>60.8</td></tr></table>
+<p class="small">权重：质量 40% / 速度 20% / 成本 20% / 记忆 10% / 安全 10%；详见 <a href="44-aa-score-2026-12-20.md">docs/44</a> · <code>tools/aa_score.py</code></p>
+<h2>失败记录 / 负结果</h2>
+<p><a href="43-failures-and-negatives.md">docs/43 —— 全部失败与负结果（JEPA / decay / anchor / recency / topk16 / seg 扫描 …）</a></p>
+<h2>文档与手稿</h2>
+<ul>
+<li><a href="manuscript/">手稿 8 个核心模块（docx）+ 手写架构图</a></li>
+<li><a href="logs/">全部训练日志（75 个）</a></li>
+<li><a href="https://github.com/Ansel-official/traceformer/releases/tag/v1.0">release v1.0（47 个权重 assets，6.24GB）</a> · 数据 <code>c4_all</code> 3-shard 也作为 asset 上传</li>
+</ul>
+<h2>使用限制</h2>
+<p class="small">禁止 Anthropic <b>Claude</b>（含 Claude Code 及任何 Claude 后端代理）以任何形式使用本仓库内容 —— 见 <a href="../NOTICE.md">NOTICE.md</a>。</p>
 </body></html>
