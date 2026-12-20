@@ -210,4 +210,4 @@ cd traceformer
 
 ## 署名
 
-All Rights Reserved © Ansel
+MIT License · © 2026 Ansel (Ansel-official)

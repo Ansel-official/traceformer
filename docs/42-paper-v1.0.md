@@ -2,7 +2,7 @@
 
 **Trace Infer：一种基于稀疏聚焦注意力与分层记忆的推理架构**
 
-> All Rights Reserved © Ansel · 2026-12-20
+> MIT License · © 2026 Ansel · 2026-12-20
 
 ---
 
@@ -222,4 +222,4 @@ python tools/release_check.py
 python tools/pipeline_metrics.py
 ```
 
-All Rights Reserved © Ansel
+MIT License · © 2026 Ansel
