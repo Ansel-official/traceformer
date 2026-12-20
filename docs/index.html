@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Traceformer V1.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1f2328}
+h1{margin-bottom:4px} a{color:#0969da} code{background:#f6f8fa;padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;padding:6px 10px;text-align:left}
+.small{color:#656d76;font-size:14px}</style></head><body>
+<h1>Traceformer V1.0</h1>
+<p class="small">Trace Infer · Grid Core · Amphibolite · Aero Plasma — All Rights Reserved © Ansel</p>
+<h2>论文</h2>
+<ul>
+<li><a href="42-paper-v1.0.docx">论文（Word）</a> · <a href="42-paper-v1.0.md">论文（Markdown）</a></li>
+<li><a href="40-final-results.md">最终结果</a> · <a href="36-trace-infer-architecture.md">架构</a> · <a href="41-models-and-modules.md">模型与板块总表</a></li>
+</ul>
+<h2>仓库</h2>
+<ul>
+<li><a href="https://github.com/Ansel-official/traceformer">traceformer（总）</a></li>
+<li><a href="https://github.com/Ansel-official/grid-core">grid-core（记忆）</a></li>
+<li><a href="https://github.com/Ansel-official/amphibolite">amphibolite（安全）</a></li>
+<li><a href="https://github.com/Ansel-official/trace-vision">trace-vision（视觉）</a></li>
+<li><a href="https://github.com/Ansel-official/aero-plasma">aero-plasma（Agent）</a></li>
+</ul>
+<h2>结果（c4_all 3 shards, bpc↓）</h2>
+<table><tr><th>规模</th><th>Trace</th><th>Transformer</th><th>差值</th></tr>
+<tr><td>30M</td><td>6.655</td><td><b>6.369</b></td><td>TF 好 0.286</td></tr>
+<tr><td>150M</td><td><b>5.751</b>（3 seed 均值）</td><td>5.774（2 seed 均值）</td><td>Trace 好 0.023</td></tr>
+<tr><td>290M</td><td><b>5.658</b></td><td>5.666</td><td>Trace 好 0.008</td></tr></table>
+<p class="small">自检：180 tests OK · 安全红队 133 条 0 漏 · pipeline_metrics 5/5</p>
+</body></html>
