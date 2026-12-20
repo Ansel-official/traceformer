@@ -100,13 +100,19 @@ class IntentRouter:
     """
 
     def __init__(self, long_len: int = 48, complex_len: int = 192, complex_turns: int = 6,
-                 fluff_gate: float = 0.5):
+                 fluff_gate: float = 0.5, nn_model=None):
         self.long_len = long_len
         self.complex_len = complex_len
         self.complex_turns = complex_turns
         self.fluff_gate = float(fluff_gate)   # 废话占比 >= 它 → 走极速短对话
+        self.nn_model = nn_model               # §1.2 TinyMLP（None = 规则版）
 
     def classify(self, features, n_turns: int = 1) -> tuple[Intent, dict]:
+        if self.nn_model is not None:
+            # §1.2 小型神经网络分流（手稿要求）：6 维特征 → 3 类
+            name, probs = self.nn_model.predict(features, n_turns)
+            return Intent(name), {"model": "nn_mlp", "probs": probs,
+                                 "n_tokens": features.n_tokens, "n_turns": n_turns}
         text = " ".join(features.words[:512]).lower()
         n = features.n_tokens
 

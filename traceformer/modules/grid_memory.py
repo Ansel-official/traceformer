@@ -530,6 +530,18 @@ class GridMemory(nn.Module):
         valid_cat = torch.cat([p[1].valid for p in pools], dim=1)
         scores = scores.masked_fill(~valid_cat, -1e4)
         info["pools"] = names
+
+        # ★ recency 机制：最近 recency_slots 个写入的槽必定入选（长上下文里“上一段”永远有用）
+        rs = int(getattr(cfg, "recency_slots", 0) or 0)
+        if rs > 0 and scores.shape[-1] > 0:
+            ages = torch.cat([p[1].age for p in pools], dim=1).float()   # [B, sum C]
+            ages = ages.masked_fill(~valid_cat, -1e9)
+            rs = min(rs, scores.shape[-1])
+            idx = ages.topk(rs, dim=-1).indices
+            ok = torch.gather(valid_cat.float(), 1, idx) > 0
+            boost = torch.zeros_like(scores)
+            boost.scatter_(1, idx, ok.float())
+            scores = scores.masked_fill(boost > 0, 1e3)
         if return_scores:
             # 训练检索器时，这里就是"路由 logits"。位置 i 对应第 i 个槽，
             # 在本项目的用法里（n_l2 >= 段数，不发生环形覆盖）槽号 == 段号。

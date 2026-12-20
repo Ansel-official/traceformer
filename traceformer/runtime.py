@@ -50,6 +50,20 @@ class Profile:
             lv.append("L4")
         return tuple(lv)
 
+    # ---- §6 风眼画面预算（手稿 6.1 / 6.2）----
+    def vision_budget(self, seconds: float = 120.0, px_per_frame: int = 40_000,
+                      tokens_per_frame: int = 160) -> dict:
+        """§6 风眼：10FPS / 40W PX / 2.0w tokens；V1.0.1 再加 120S 上限。"""
+        from .vision import FENGYAN
+        sec = float(seconds)
+        if self.max_context_seconds is not None:
+            sec = min(sec, float(self.max_context_seconds))
+        frames = int(min(sec * FENGYAN["fps"], FENGYAN["px"] // max(1, px_per_frame)))
+        tokens = int(min(FENGYAN["tokens"], frames * tokens_per_frame))
+        return {"fps": FENGYAN["fps"], "px_budget": FENGYAN["px"],
+                "token_budget": FENGYAN["tokens"], "seconds": sec,
+                "frames": frames, "tokens": tokens}
+
 
 PROFILES = {
     "V1.0": Profile(name="V1.0", allow_l3=False, allow_l4=False,
@@ -106,6 +120,11 @@ class TraceformerRuntime:
         from .agents import default_hub
         self.hub = default_hub(self.archiver)
         self.turns = 0
+
+    # §6 风眼画面预算（profile 开关）
+    def vision_budget(self, seconds: float = 120.0, px_per_frame: int = 40_000,
+                      tokens_per_frame: int = 160) -> dict:
+        return self.profile.vision_budget(seconds, px_per_frame, tokens_per_frame)
 
     # ------------------------------------------------------------------ #
     # §1.1 + §1.2 + §2
