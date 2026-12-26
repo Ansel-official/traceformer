@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from traceformer.config import TraceFormerConfig  # noqa: E402
 from traceformer.models import GridOnlyLM  # noqa: E402
 from traceformer.review import DocumentReviewer  # noqa: E402
+from traceformer.retrieval import routing_contrastive  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CKPT = os.path.join(ROOT, "checkpoints")
@@ -370,4 +371,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-from traceformer.retrieval import routing_contrastive
