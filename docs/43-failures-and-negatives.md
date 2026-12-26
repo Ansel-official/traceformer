@@ -68,3 +68,5 @@
 - 290M：Trace 340M 5.658 vs Transformer 290M 5.666（−0.008）——**几乎打平**
 - 30M：Trace 输（6.655 vs 6.369）
 - 所有增强机制（JEPA / decay / anchor / recency / topk16 / seg 变换）目前都没有正收益
+
+- **M3-1 检索器对比学习（上一段作正样本，routing scores InfoNCE）**：30M seq1024 1500 步 A/B —— baseline 10.126 / ret 0.1 = 10.127 / ret 0.5 = 10.143 → 无增益（且 1500 步偏短），默认关。
