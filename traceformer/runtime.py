@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 import torch
 
+from .bridge import DialogueBridge
 from .archiver import ArchiveRecord, Archiver
 from .config import TraceFormerConfig
 from .guard import AtomicLock, GuardPipeline, Verdict
@@ -120,11 +121,40 @@ class TraceformerRuntime:
         from .agents import default_hub
         self.hub = default_hub(self.archiver)
         self.turns = 0
+        # 核心模块六：上下文接桥（对话跳转与状态快照）
+        self.bridge = DialogueBridge()
+        self.bridged = None
 
     # §6 风眼画面预算（profile 开关）
     def vision_budget(self, seconds: float = 120.0, px_per_frame: int = 40_000,
                       tokens_per_frame: int = 160) -> dict:
         return self.profile.vision_budget(seconds, px_per_frame, tokens_per_frame)
+
+    # ------------------------------------------------------------------ #
+    # 核心模块六：上下文接桥（快照 → JSON → L4 注入）
+    # ------------------------------------------------------------------ #
+    def should_snapshot(self, used_bytes: float, limit_bytes: float) -> bool:
+        return self.bridge.should_snapshot(used_bytes, limit_bytes)
+
+    def make_snapshot(self, turns, **kw):
+        return self.bridge.build_snapshot(turns, **kw)
+
+    def save_snapshot(self, path: str, turns, **kw):
+        snap = self.make_snapshot(turns, **kw)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.bridge.to_json(snap))
+        return snap
+
+    def load_snapshot(self, path: str):
+        with open(path, "r", encoding="utf-8") as f:
+            snap = self.bridge.from_json(f.read())
+        self.bridged = snap
+        return snap
+
+    def inject_snapshot(self, snapshot):
+        snap = self.bridge.from_json(snapshot) if isinstance(snapshot, str) else snapshot
+        self.bridged = snap
+        return self.bridge.render_injection(snap)
 
     # ------------------------------------------------------------------ #
     # §1.1 + §1.2 + §2

@@ -3,6 +3,7 @@
 > **2026-12-20 18:35 更新**：
 > - §1.2 已接 **TinyMLP 意图分流**（`traceformer/intent_model.py`，11 维特征 → 隐藏 48 → 3 类，723 参数，训练 acc 0.946；`IntentRouter(nn_model=...)` 启用）
 > - §6 **风眼预算已接 runtime**（`Profile.vision_budget()` / `runtime.vision_budget()`：10FPS / 40W PX / 2.0w tokens；V1.0.1 再加 120S）
+> - 核心模块六（上下文接桥 / 对话快照协议）已实现：	raceformer/bridge.py + TraceformerRuntime 方法 + 	ests/test_bridge.py（193 tests OK）
 
 
 > 对照：`docs/00-manuscript-interpretation.md` 的 §1.1–§6 每一条 ↔ 代码。
