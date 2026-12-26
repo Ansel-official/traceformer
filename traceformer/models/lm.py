@@ -205,6 +205,9 @@ class TinyTraceformerLM(_LMBase):
                 "l2_hit": sum(hits) / max(len(hits), 1),
                 **state.stats(),
             }
+        if return_hidden and return_routing:
+            routing = {"scores": route, "n_segments": total // t, "owners": owners}
+            return logits, h, routing
         if return_hidden:
             return logits, h
         if return_routing:

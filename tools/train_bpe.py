@@ -67,6 +67,7 @@ def sample_batch(data, batch, seq, device, g):
     return chunk[:, :-1], chunk[:, 1:]
 
 
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=15000)
@@ -119,6 +120,10 @@ def main() -> None:
                     help="JEPA 式 latent 预测目标的权重（0=关）：预测下一段的隐状态")
     ap.add_argument("--jepa-horizon", type=int, default=1, dest="jepa_horizon",
                     help="JEPA 前瞻步数：预测 t+1..t+H 段的 latent")
+    ap.add_argument("--ret-weight", type=float, default=0.0, dest="ret_weight",
+                    help="\u8bb0\u5fc6\u68c0\u7d22\u5668\u5bf9\u6bd4\u5b66\u4e60\u635f\u5931\u6743\u91cd\uff080=\u5173\uff1b\u6b63\u6837\u672c=\u4e0a\u4e00\u6bb5\u7684\u8bb0\u5fc6\u69fd\uff09")
+    ap.add_argument("--ret-temp", type=float, default=0.1, dest="ret_temp",
+                    help="\u5bf9\u6bd4\u5b66\u4e60\u6e29\u5ea6")
     ap.add_argument("--conv-dilation", type=int, default=1, dest="conv_dilation",
                     help="因果卷积膨胀系数（WaveNet 式，扩大感受野，无注意力）")
     ap.add_argument("--conv-dilation-cycle", default="", dest="conv_dilation_cycle",
@@ -250,8 +255,14 @@ def main() -> None:
             else:
                 x, y = sample_batch(train, args.batch, args.seq, device, g)
             with amp:
-                if args.jepa_weight > 0:
+                routing = None
+                if args.jepa_weight > 0 and args.ret_weight > 0:
+                    logits, hidden, routing = model(x, return_hidden=True, return_routing=True)
+                elif args.jepa_weight > 0:
                     logits, hidden = model(x, return_hidden=True)
+                elif args.ret_weight > 0:
+                    logits, routing = model(x, return_routing=True)
+                    hidden = None
                 else:
                     logits, hidden = model(x), None
                 loss = F.cross_entropy(logits.reshape(-1, vsize), y.reshape(-1)) / args.accum
@@ -272,6 +283,10 @@ def main() -> None:
                         if nh:
                             jl = jl / nh
                             loss = loss + args.jepa_weight * jl / args.accum
+                if routing is not None:
+                    rl = routing_contrastive(routing, args.ret_temp)
+                    if rl is not None:
+                        loss = loss + args.ret_weight * rl / args.accum
             loss.backward()
             lval += float(loss.detach())
         loss = torch.tensor(lval, device=device)  # 仅用于打印
@@ -355,3 +370,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+from traceformer.retrieval import routing_contrastive
