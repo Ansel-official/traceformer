@@ -147,10 +147,13 @@ class TinyTraceformerLM(_LMBase):
 
             # 段首：用"已经读明白的段表示"去记忆板捞 top-k 槽位
             # §2 的 plan.levels 在这里生效 —— 没被唤醒的层根本不会被检索（闭环 D6）
-            mem, mem_mask, info = self.memory.read(
-                state, entry, stats=collect_stats, levels=levels,
-                return_scores=return_routing, seg_ids=seg,
-            )
+            if getattr(self, "memory_off", False):
+                mem, mem_mask, info = None, None, {"l2_hit": 0.0}
+            else:
+                mem, mem_mask, info = self.memory.read(
+                    state, entry, stats=collect_stats, levels=levels,
+                    return_scores=return_routing, seg_ids=seg,
+                )
             if return_routing:
                 route.append(info.get("scores"))
                 owners.append(info.get("owner"))
@@ -167,10 +170,11 @@ class TinyTraceformerLM(_LMBase):
             #   （不是深层隐状态，也不是冻住的 Perceiver 压缩）。这样"记忆里就是那个词本身"，
             #   与权重绑定的 lm_head 天然对齐 —— 直接解决了"记忆分支一开始没用→被学掉"的死锁。
             # - TAG：用 entry（与读侧同分布，才学得动）
-            self.memory.write(state, x, tag_source=entry, seg_ids=seg,
-                              slot_source=self.tok_emb(seg),
-                              owner=torch.full((b,), s // t, device=idx.device, dtype=torch.long),
-                              allow_l3=(levels is None or "L3" in tuple(levels)))
+            if not getattr(self, "memory_off", False):
+                self.memory.write(state, x, tag_source=entry, seg_ids=seg,
+                                  slot_source=self.tok_emb(seg),
+                                  owner=torch.full((b,), s // t, device=idx.device, dtype=torch.long),
+                                  allow_l3=(levels is None or "L3" in tuple(levels)))
 
             # §5.2 分层沉淀：每 episode_segments 个段归并成一个**框架**写进 L4。
             # 框架的粒度和 L2 不同 —— L2 是"这一段说了什么"，L4 是"这个任务块说到哪了"。

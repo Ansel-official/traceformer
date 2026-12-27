@@ -23,7 +23,7 @@ DONE_RE = re.compile(r"✅.*best bpc ([\d.]+)\s+(\d+)s")
 
 # job → (creds file, log path, 标签)
 REMOTE_JOBS = [
-    ("new5", "/root/autodl-tmp/traceformer/chain_510c.log", "510 · 4090D · Trace 4096 60k"),
+    ("new5", "/root/autodl-tmp/traceformer/chain_510d.log", "510 · 4090D · TF 4096 60k"),
     ("new6", "/root/autodl-tmp/chain_389c.log", "389 · 3090 · TF 2048 60k s1"),
     ("new7", "/root/autodl-tmp/chain_115b.log", "115 · 3080Ti · MoeMasterLM 30M 1024 60k"),
 ]
