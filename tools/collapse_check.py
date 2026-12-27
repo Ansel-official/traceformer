@@ -20,7 +20,20 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from traceformer.config import TraceFormerConfig  # noqa: E402
-from traceformer.models.grid_only import GridOnlyLM  # noqa: E402
+
+
+def _build_model(cfg, sd):
+    """按 state_dict 自动选架构（grid / trace / transformer / moe）。"""
+    keys = set(sd.keys())
+    if any(k.startswith("blocks.0.attn.") for k in keys):
+        from traceformer.models.lm import TinyTraceformerLM as M
+    elif any(k.startswith("blocks.0.ff.experts.") for k in keys):
+        from traceformer.models.moe_master_lm import MoeMasterLM as M
+    elif any(k.startswith("blocks.0.ffn.") for k in keys):
+        from traceformer.models.lm import TinyStandardLM as M
+    else:
+        from traceformer.models.grid_only import GridOnlyLM as M
+    return M(cfg)
 
 
 def main() -> None:
@@ -34,7 +47,7 @@ def main() -> None:
 
     blob = torch.load(args.ckpt, map_location="cpu", weights_only=False)
     cfg = TraceFormerConfig(**blob["cfg"])
-    model = GridOnlyLM(cfg).to(args.device)
+    model = _build_model(cfg, blob["state_dict"]).to(args.device)
     model.load_state_dict(blob["state_dict"])
     model.eval()
 

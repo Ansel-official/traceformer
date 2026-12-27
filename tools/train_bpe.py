@@ -97,7 +97,7 @@ def main() -> None:
     ap.add_argument("--resume", default=None, help="从已有 checkpoint 继续训")
     ap.add_argument("--sched", default="onecycle", choices=["onecycle", "cosine", "constant"],
                     help="学习率调度；续训建议 constant")
-    ap.add_argument("--arch", default="grid", choices=["grid", "transformer", "trace"],
+    ap.add_argument("--arch", default="grid", choices=["grid", "transformer", "trace", "moe"],
                     help="grid=GridOnlyLM（无注意力）; transformer=TinyStandardLM（基线）; "
                          "trace=TinyTraceformerLM（Trace Infer：稀疏聚焦注意力 + 网格记忆）")
     ap.add_argument("--self-channel", type=int, default=0, dest="self_channel",
@@ -139,14 +139,17 @@ def main() -> None:
     vsize = tok.get_vocab_size()
 
     if args.corpus_file:
-        with open(args.corpus_file, "r", encoding="utf-8", errors="ignore") as fh:
-            docs = [fh.read()]
         print(f"语料：{args.corpus_file}")
+        if os.path.exists(args.corpus_file + ".tokens.npy"):
+            docs = []          # 有编码缓存：不必把 900MB 文本读进内存
+        else:
+            with open(args.corpus_file, "r", encoding="utf-8", errors="ignore") as fh:
+                docs = [fh.read()]
     else:
         md, _ = gather(MD_ROOTS, (".md", ".txt"), args.md_mb)
         py, _ = gather(PY_ROOTS, (".py",), args.py_mb, skip=("test", "tests", "_vendor"))
         docs = md + py
-    print(f"语料 {len(docs)} 篇，开始编码……", flush=True)
+    print(f"语料 {max(1, len(docs))} 篇，开始编码……", flush=True)
     t0 = time.time()
     # ⚠️ 用 array('i') 而不是 list：2 亿个 token 的 Python list 要吃掉 7GB 内存，
     # array 只要 4 字节/个（这里 1.5 亿 token ≈ 600MB）。
@@ -199,6 +202,9 @@ def main() -> None:
     elif args.arch == "trace":
         from traceformer.models.lm import TinyTraceformerLM
         model = TinyTraceformerLM(cfg).to(device)
+    elif args.arch == "moe":
+        from traceformer.models.moe_master_lm import MoeMasterLM
+        model = MoeMasterLM(cfg).to(device)
     else:
         model = GridOnlyLM(cfg).to(device)
     if args.memory_off:
