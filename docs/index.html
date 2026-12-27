@@ -1,62 +1,127 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<title>Traceformer V1.0</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{font-family:-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1f2328}
-h1{margin-bottom:4px} a{color:#0969da} code{background:#f6f8fa;padding:1px 5px;border-radius:4px}
-table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;padding:6px 10px;text-align:left}
-.small{color:#656d76;font-size:14px}</style></head><body>
-<h1>Traceformer V1.0</h1>
-<p class="small">Trace Infer · Grid Core · Amphibolite · Aero Plasma — Traceformer Anti-Anthropic License（TAAL） · © 2026 Ansel</p>
-<h2>论文</h2>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traceformer — 稀疏聚焦注意力 + 分层记忆</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1f2328;--muted:#64748b;--line:#e2e8f0;--brand:#1f3a68;--accent:#0969da;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#1f3a68,#244a86);color:#fff;padding:28px 16px 22px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px);letter-spacing:.5px}
+header p{margin:0;opacity:.85;font-size:clamp(12px,3vw,14px)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav a{color:#fff;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;text-decoration:none;font-size:13px}
+main{max-width:960px;margin:18px auto 40px;padding:0 14px}
+section{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+h2{margin:0 0 10px;font-size:clamp(16px,4vw,19px);color:var(--brand)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+th{background:#eef2f9;font-weight:600}
+small,.small{color:var(--muted);font-size:13px}
+ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+a{color:var(--accent);text-decoration:none}
+code{background:#eef2f9;padding:1px 5px;border-radius:4px;font-size:90%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card b{display:block;margin-bottom:2px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
+@media (max-width:480px){section{padding:13px;border-radius:12px}th,td{padding:7px 8px;font-size:13px}table{min-width:440px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Traceformer</h1>
+<p>Trace Infer · Grid Core · Amphibolite · Aero Plasma — 稀疏聚焦注意力 + 分层记忆 · TAAL · © 2026 Ansel</p>
+<nav>
+<a href="dashboard.html">📊 实时数据看板</a>
+<a href="59-paper-v1.2.docx">最新论文 V1.2</a>
+<a href="60-data-summary.md">数据总结</a>
+<a href="61-dashboard-doc.md">看板文档</a>
+<a href="https://github.com/Ansel-official/traceformer">GitHub</a>
+</nav>
+</div></header>
+<main>
+
+<section>
+<h2>V2 长上下文（同 tokens 245.8M · bpc↓）</h2>
+<div class="tablewrap"><table>
+<tr><th>seq</th><th>步数</th><th>Trace 150M</th><th>Transformer 126M</th><th>差（Trace−TF）</th></tr>
+<tr><td>512</td><td>60k</td><td>5.743</td><td>5.767</td><td>−0.024</td></tr>
+<tr><td>1024</td><td>30k</td><td>6.173</td><td>6.139</td><td>+0.034</td></tr>
+<tr><td>1024</td><td>60k</td><td>5.914</td><td>5.801</td><td>+0.113（TF 好）</td></tr>
+<tr><td>2048</td><td>15k</td><td>5.680</td><td>5.769</td><td>−0.089</td></tr>
+<tr><td>2048</td><td>60k</td><td><b>5.244 / 5.258 / 5.247</b>（均值 5.250）</td><td>5.369（lr3e-4）/ 5.309（lr1.5e-4）</td><td>−0.119 / −0.059</td></tr>
+<tr><td>4096</td><td>15k</td><td><b>5.676</b></td><td>5.907</td><td>−0.231</td></tr>
+<tr><td>4096</td><td>60k</td><td>跑着（44k → 5.208）</td><td>—</td><td>—</td></tr>
+</table></div>
+<p class="small">规律：seq1024 是 Transformer 强项；seq≥2048 Trace 反超、越长优势越大。详见 <a href="49-v2-long-context-2026-12-27.md">docs/49</a> · <a href="60-data-summary.md">docs/60 数据总结</a></p>
+</section>
+
+<section>
+<h2>V1 主结果（seq 512，同参数同步数）</h2>
+<div class="tablewrap"><table>
+<tr><th>规模</th><th>Trace</th><th>Transformer</th><th>差</th></tr>
+<tr><td>30M</td><td>6.655</td><td><b>6.369</b></td><td>TF 好 0.286</td></tr>
+<tr><td>150M</td><td><b>5.751</b>（3 seed 均值）</td><td>5.774（2 seed 均值）</td><td>Trace 好 0.023</td></tr>
+<tr><td>290M</td><td><b>5.658</b></td><td>5.666</td><td>Trace 好 0.008</td></tr>
+</table></div>
+<p class="small">自检：275 tests OK · 安全红队 133 条 0 漏 · TSC 审查 20/20 · pipeline_metrics 5/5</p>
+</section>
+
+<section>
+<h2>完全体（Full Stack）</h2>
+<div class="grid">
+<div class="card"><b>TSC 安全闸</b><span class="small">输入/内核/对抗/输出/审计 五层 · 20/20</span></div>
+<div class="card"><b>感知组织</b><span class="small">PeakEye PRO · PeakEar PRO · AdaFinger · FoxNose · 语音 TTS/ASR</span></div>
+<div class="card"><b>Trace MOE Master</b><span class="small">主脑 + 可插拔专家席 + 算力自适应 + 防塌陷</span></div>
+<div class="card"><b>多模态</b><span class="small">V-JEPA 视觉 + 听觉 + 文本 → 统一 embedding</span></div>
+<div class="card"><b>开放 API</b><span class="small">/health /experts /moe /tsc /perception /sandbox /remember /speech</span></div>
+<div class="card"><b>沙盒虚拟世界</b><span class="small">7×7 网格 · 有限感官 · 好奇奖励 · 120 局成功率 0.767</span></div>
+</div>
+<p class="small">详见 <a href="52-full-stack.md">docs/52</a> · <a href="50-tsc.md">docs/50 TSC</a> · <a href="48-perception.md">docs/48 感知</a> · <a href="56-arch-alignment.md">docs/56 架构对齐</a></p>
+</section>
+
+<section>
+<h2>论文与文档</h2>
 <ul>
-<li><a href="42-paper-v1.0.pdf">论文（PDF）</a> · <a href="42-paper-v1.0.docx">论文（Word）</a> · <a href="42-paper-v1.0.md">论文（Markdown）</a></li>
-<li><a href="40-final-results.md">最终结果</a> · <a href="36-trace-infer-architecture.md">架构</a> · <a href="41-models-and-modules.md">模型与板块总表</a></li>
+<li><a href="59-paper-v1.2.docx">论文 V1.2（Word，数据版）</a> · <a href="42-paper-v1.0.pdf">论文 V1.0（PDF）</a> · <a href="42-paper-v1.0.md">Markdown</a></li>
+<li><a href="60-data-summary.md">数据总结</a> · <a href="61-dashboard-doc.md">数据看板文档</a> · <a href="40-final-results.md">最终结果</a></li>
+<li><a href="36-trace-infer-architecture.md">架构</a> · <a href="41-models-and-modules.md">模型与板块总表</a> · <a href="43-failures-and-negatives.md">失败与负结果</a></li>
+<li><a href="55-twelve-docs-check.md">十二份手稿文档 → 实现对照</a> · <a href="53-jepa-notes.md">JEPA 笔记</a> · <a href="57-multipoint-and-selftrain.md">多点并行覆瓦 + 自迭代</a></li>
 </ul>
+</section>
+
+<section>
 <h2>仓库</h2>
 <ul>
 <li><a href="https://github.com/Ansel-official/traceformer">traceformer（总）</a></li>
-<li><a href="https://github.com/Ansel-official/grid-core">grid-core（记忆）</a></li>
-<li><a href="https://github.com/Ansel-official/amphibolite">amphibolite（安全）</a></li>
-<li><a href="https://github.com/Ansel-official/trace-vision">trace-vision（视觉）</a></li>
-<li><a href="https://github.com/Ansel-official/aero-plasma">aero-plasma（Agent）</a></li>
+<li><a href="https://github.com/Ansel-official/grid-core">grid-core（记忆）</a> · <a href="https://github.com/Ansel-official/amphibolite">amphibolite（安全）</a></li>
+<li><a href="https://github.com/Ansel-official/trace-vision">trace-vision（视觉）</a> · <a href="https://github.com/Ansel-official/aero-plasma">aero-plasma（Agent）</a></li>
 </ul>
-<h2>结果（c4_all 3 shards, bpc↓）</h2>
-<table><tr><th>规模</th><th>Trace</th><th>Transformer</th><th>差值</th></tr>
-<tr><td>30M</td><td>6.655</td><td><b>6.369</b></td><td>TF 好 0.286</td></tr>
-<tr><td>150M</td><td><b>5.751</b>（3 seed 均值）</td><td>5.774（2 seed 均值）</td><td>Trace 好 0.023</td></tr>
-<tr><td>290M</td><td><b>5.658</b></td><td>5.666</td><td>Trace 好 0.008</td></tr></table>
-<p class="small">自检：253 tests OK · 安全红队 133 条 0 漏 · TSC 审查 20/20 · pipeline_metrics 5/5</p>
-<h2>AA 式加权评分（自评，2026-12-20）</h2>
-<table><tr><th>模型</th><th>bpc</th><th>ms/step</th><th>总分</th></tr>
-<tr><td><b>Trace 150M</b></td><td>5.751</td><td>57</td><td><b>87.1</b></td></tr>
-<tr><td>Transformer 126M</td><td>5.774</td><td>52</td><td>77.9</td></tr>
-<tr><td><b>Trace 340M</b></td><td>5.658</td><td>89</td><td><b>73.1</b></td></tr>
-<tr><td>Transformer 290M</td><td>5.666</td><td>110</td><td>60.8</td></tr></table>
-<p class="small">权重：质量 40% / 速度 20% / 成本 20% / 记忆 10% / 安全 10%；详见 <a href="44-aa-score-2026-12-20.md">docs/44</a> · <code>tools/aa_score.py</code></p>
-<h2>V2 长上下文（2026-12-27）</h2>
-<table><tr><th>seq（同 tokens 245.8M）</th><th>Trace 150M</th><th>Transformer 126M</th><th>差</th></tr>
-<tr><td>512</td><td>5.743</td><td>5.767</td><td>−0.024</td></tr>
-<tr><td>1024</td><td>6.173</td><td>6.139</td><td>+0.034</td></tr>
-<tr><td>2048</td><td><b>5.680</b></td><td>5.769</td><td>−0.089</td></tr>
-<tr><td>4096</td><td><b>5.676</b></td><td>5.907</td><td>−0.231</td></tr></table>
-<p class="small">seq2048 · 60k 步（983M tokens）：Trace <b>5.244</b> vs Transformer 5.369（lr3e-4）/ 5.309（lr1.5e-4）→ −0.125 / −0.065。详见 <a href="49-v2-long-context-2026-12-27.md">docs/49</a>（2026-12-27 07:50 AutoDL 欠费关机中断，s1/s2 与 seq1024 60k 待续）。</p>
-<h2>完全体（Full Stack · 2026-12-27）</h2>
-<ul>
-<li><a href="50-tsc.md">TSC 全链路安全闸</a> —— 输入 / 内核自我防御 / 对抗式检查 / 输出安全与保密 / 审计熔断（<code>traceformer/tsc.py</code>，20/20 PASS）</li>
-<li><a href="48-perception.md">感知组织 PerceptionHub</a> —— PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose（真抓屏 + NCC 跟踪 + Win32 鼠标键盘）</li>
-<li><a href="52-full-stack.md">Trace MOE Master · 多模态 · 开放 API · 沙盒虚拟世界</a></li>
-<li><a href="53-jepa-notes.md">JEPA 研究参考笔记</a></li>
-<li><code>python -m traceformer.api --port 8788</code> → <code>/health /experts /moe /tsc /perception /sandbox /remember</code></li>
-</ul>
-<h2>失败记录 / 负结果</h2>
-<p><a href="43-failures-and-negatives.md">docs/43 —— 全部失败与负结果（JEPA / decay / anchor / recency / topk16 / seg 扫描 …）</a></p>
+<p class="small">自检：275 tests OK · 红队 133 条 0 漏 · TSC 20/20 · release v1.0（49 assets）</p>
+</section>
+
+<section>
 <h2>文档与手稿</h2>
 <ul>
 <li><a href="manuscript/">手稿 8 个核心模块（docx）+ 手写架构图</a></li>
-<li><a href="logs/">全部训练日志（75 个）</a></li>
-<li><a href="https://github.com/Ansel-official/traceformer/releases/tag/v1.0">release v1.0（47 个权重 assets，6.24GB）</a> · 数据 <code>c4_all</code> 3-shard 也作为 asset 上传</li>
+<li><a href="logs/">全部训练日志</a></li>
+<li><a href="https://github.com/Ansel-official/traceformer/releases/tag/v1.0">release v1.0（49 个权重 assets）</a></li>
 </ul>
+</section>
+
+<section>
 <h2>使用限制</h2>
 <p class="small">禁止 Anthropic <b>Claude</b>（含 Claude Code 及任何 Claude 后端代理）以任何形式使用本仓库内容 —— 见 <a href="../NOTICE.md">NOTICE.md</a>。</p>
-</body></html>
+</section>
+
+</main>
+<footer>Traceformer · All Rights Reserved © Ansel · 2026</footer>
+</body>
+</html>

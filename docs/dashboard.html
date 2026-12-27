@@ -1,39 +1,60 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="refresh" content="60">
+<meta name="theme-color" content="#1f3a68">
 <title>Traceformer 数据看板（实时）</title>
 <style>
- body { font-family: -apple-system, "Microsoft YaHei", sans-serif; margin: 0; background: #f5f7fb; color: #1f2937; }
- header { background: #1f3a68; color: #fff; padding: 14px 22px; font-size: 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; }
- header small { font-weight: 400; opacity: .85; font-size: 12px; }
- main { max-width: 1080px; margin: 18px auto; padding: 0 16px; }
- .card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 4px rgba(15,23,42,.08); margin-bottom: 14px; }
- img { width: 100%; border-radius: 8px; display: block; }
- table { width: 100%; border-collapse: collapse; font-size: 13px; }
- th, td { padding: 6px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
- th { background: #eef2f9; }
- .muted { color: #64748b; font-size: 12px; }
- a { color: #1d4ed8; }
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1f2328;--muted:#64748b;--line:#e2e8f0;--brand:#1f3a68;--accent:#0969da}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#1f3a68,#244a86);color:#fff;padding:16px}
+header h1{margin:0;font-size:clamp(18px,4.5vw,24px)}
+header small{opacity:.85;font-size:12px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 12px}
+main{max-width:1000px;margin:14px auto 30px;padding:0 12px}
+.card{background:var(--card);border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(15,23,42,.07);margin-bottom:12px}
+img{width:100%;height:auto;border-radius:10px;display:block}
+h2{font-size:clamp(15px,4vw,18px);color:var(--brand);margin:2px 0 8px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#eef2f9;font-weight:600}
+.muted{color:var(--muted);font-size:12px}
+a{color:var(--accent);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav a{color:#fff;background:rgba(255,255,255,.15);padding:5px 11px;border-radius:999px;font-size:12px}
+@media (max-width:480px){.card{padding:10px;border-radius:12px}th,td{padding:6px 7px;font-size:12px}table{min-width:480px}}
 </style>
 </head>
 <body>
-<header><span>Traceformer 数据看板</span><small>自动刷新 60s · 数据来自 tools/board.py</small></header>
+<header><div class="wrap">
+<h1>Traceformer 数据看板 · 实时</h1>
+<small>自动刷新 60s · 数据源 tools/board.py</small>
+<nav>
+<a href="index.html">首页</a>
+<a href="60-data-summary.md">数据总结</a>
+<a href="59-paper-v1.2.docx">论文 V1.2</a>
+<a href="61-dashboard-doc.md">看板文档</a>
+</nav>
+</div></header>
 <main>
-  <div class="card"><img src="board.png" alt="Traceformer 数据看板"></div>
-  <div class="card">
-    <h3>在跑任务</h3>
-    <table>
-      <tr><th>卡</th><th>任务</th><th>说明</th></tr>
-      <tr><td>510 · 4090D</td><td>Trace 150M · seq4096 · 60k</td><td>V2 长上下文主对照（4096-60k）</td></tr>
-      <tr><td>389 · 3090</td><td>Transformer 150M · seq2048 · 60k · s1</td><td>clean 重开（lr 1.5e-4）</td></tr>
-      <tr><td>115 · 3080Ti</td><td>MoeMasterLM 30M · seq1024 · 60k</td><td>零 attention + 4 专家 top-2</td></tr>
-      <tr><td>本地 · 3050</td><td>30M Trace seq2048 60k → TF 30M seq2048 60k</td><td>30M 长上下文</td></tr>
-      <tr><td>A800 · 938机</td><td>30M seq2048 / seq128 memory on-off 消融</td><td>4 连发（10k 步 each）</td></tr>
-    </table>
-    <p class="muted">数据文档：<a href="60-data-summary.md">docs/60-data-summary.md</a> · <a href="61-dashboard-doc.md">docs/61-dashboard-doc.md</a> · 论文 V1.2：<a href="59-paper-v1.2.docx">docs/59-paper-v1.2.docx</a></p>
-  </div>
+<div class="card"><img src="board.png" alt="Traceformer 数据看板"></div>
+<div class="card">
+<h2>在跑任务</h2>
+<div class="tablewrap"><table>
+<tr><th>卡</th><th>任务</th><th>说明</th></tr>
+<tr><td>510 · 4090D</td><td>Trace 150M · seq4096 · 60k</td><td>V2 长上下文主对照（4096-60k）</td></tr>
+<tr><td>389 · 3090</td><td>Transformer 150M · seq2048 · 60k · s1</td><td>clean 重开（lr 1.5e-4）</td></tr>
+<tr><td>115 · 3080Ti</td><td>MoeMasterLM 30M · seq1024 · 60k</td><td>零 attention + 4 专家 top-2</td></tr>
+<tr><td>本地 · 3050</td><td>30M Trace seq2048 60k → TF 30M seq2048 60k</td><td>30M 长上下文</td></tr>
+<tr><td>A800 · 938机</td><td>30M seq2048 / seq128 memory on-off 消融</td><td>4 连发（10k 步 each）</td></tr>
+</table></div>
+<p class="muted">数据文档：<a href="60-data-summary.md">docs/60-data-summary.md</a> · <a href="61-dashboard-doc.md">docs/61-dashboard-doc.md</a> · 论文：<a href="59-paper-v1.2.docx">docs/59-paper-v1.2.docx</a></p>
+</div>
 </main>
 </body>
 </html>
