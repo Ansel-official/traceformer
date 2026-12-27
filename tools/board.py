@@ -23,13 +23,13 @@ DONE_RE = re.compile(r"✅.*best bpc ([\d.]+)\s+(\d+)s")
 
 # job → (creds file, log path, 标签)
 REMOTE_JOBS = [
-    ("new5", "/root/autodl-tmp/traceformer/chain_510b.log", "510 · 4090D · Trace 2048 60k"),
-    ("new6", "/root/autodl-tmp/chain_389.log", "389 · 3090 · Trace 1024 60k"),
-    ("new7", "/root/autodl-tmp/chain_115.log", "115 · 3080Ti · TF 1024 60k"),
+    ("new5", "/root/autodl-tmp/traceformer/chain_510c.log", "510 · 4090D · Trace 4096 60k"),
+    ("new6", "/root/autodl-tmp/chain_389c.log", "389 · 3090 · TF 2048 60k s1"),
+    ("new7", "/root/autodl-tmp/chain_115b.log", "115 · 3080Ti · MoeMasterLM 30M 1024 60k"),
 ]
 LOCAL_JOBS = [
-    (os.path.join(WORK, "local_trace30m_seq1024_60k.log"), "本地 · 3050 · 30M Trace 1024 60k"),
-    (os.path.join(WORK, "local_tf30m_seq1024_60k.log"), "本地 · 3050 · 30M TF 1024 60k"),
+    (os.path.join(WORK, "local_trace30m_seq2048_60k.log"), "本地 · 3050 · 30M Trace 2048 60k"),
+    (os.path.join(WORK, "local_tf30m_seq2048_60k.log"), "本地 · 3050 · 30M TF 2048 60k"),
 ]
 
 
