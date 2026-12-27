@@ -35,7 +35,7 @@ from .tsc import TSC
 __all__ = [
     "ExpertSpec", "ExpertResult", "Expert", "MasterResult",
     "MathExpert", "CodeExpert", "LogicExpert", "MemoryExpert",
-    "PerceptionExpert", "SafetyExpert", "GeneralExpert",
+    "PerceptionExpert", "SafetyExpert", "GeneralExpert", "CallableExpert",
     "TraceMoEMaster",
 ]
 
@@ -267,6 +267,34 @@ class GeneralExpert(Expert):
 
     def run(self, request: str, ctx: dict | None = None) -> ExpertResult:
         return ExpertResult("general", f"（通才）收到：{request[:60]}", 0.3)
+
+
+class CallableExpert(Expert):
+    """把任意 callable（本地模型 / 远程 LLM / 函数）包装成专家（兼容层）。
+
+    usage: CallableExpert("lm", "语言模型", fn=generate, keyword=("写","续写"))
+    """
+
+    def __init__(self, name: str, label: str, fn, keyword: tuple | None = None,
+                 boost: float = 0.6, output: str = "text"):
+        super().__init__(name=name, label=label)
+        self.spec = ExpertSpec(name=name, label=label, duties="callable 兼容专家",
+                               tools=(), memory_levels=("L1",), output=output)
+        self.fn = fn
+        self.keyword = tuple(keyword) if keyword else None
+        self.boost = float(boost)
+
+    def can_handle(self, request: str) -> float:
+        if self.keyword is None:
+            return self.boost
+        return self.boost if any(k in request for k in self.keyword) else 0.1
+
+    def run(self, request: str, ctx: dict | None = None) -> ExpertResult:
+        try:
+            out = self.fn(request)
+        except Exception as e:  # noqa: BLE001
+            return ExpertResult(self.name, f"（{self.name} 调用失败：{e}）", 0.0)
+        return ExpertResult(self.name, str(out), 0.7)
 
 
 DEFAULT_EXPERTS = (MathExpert, CodeExpert, LogicExpert, MemoryExpert,
