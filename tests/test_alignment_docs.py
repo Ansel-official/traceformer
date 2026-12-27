@@ -116,3 +116,18 @@ class TestMoeMasterLM(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestOllamaDLC(unittest.TestCase):
+    def test_generate_with_mock(self):
+        from traceformer.dlc.ollama_dlc import OllamaDLC
+        dlc = OllamaDLC(chat_fn=lambda prompt, **kw: "R1:" + prompt)
+        self.assertEqual(dlc.generate("hi"), "R1:hi")
+
+    def test_expert_attach(self):
+        from traceformer.dlc.ollama_dlc import OllamaDLC
+        from traceformer.moe_master import TraceMoEMaster
+        m = TraceMoEMaster()
+        m.register(OllamaDLC(chat_fn=lambda prompt, **kw: "R1:" + prompt).as_expert())
+        r = m.run("请解释一下量子纠缠是什么")
+        self.assertIn("ollama_r1", r.experts)
+        self.assertIn("R1:", r.text)
