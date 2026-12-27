@@ -30,6 +30,7 @@
 | 分水岭路由 / 记忆模式 | `traceformer/policy.py`（levels + write_levels + normal/work） |
 | 输入与去废话 | `traceformer/ingest.py`（strip_fluff / fluff_ratio） |
 | Amphibolite 安全 | `traceformer/amphibolite.py` · `review.py` · `guard.py` |
+| **TSC** 全链路安全闸 | `traceformer/tsc.py`（输入/内核/对抗/输出/审计熔断 5 层）· `tools/tsc_audit.py` · docs/50 |
 | Aero Plasma Agent | `traceformer/agents.py`（AgentHub + 4 agents） |
 | 视觉 JEPA | `traceformer/vision.py` · `tools/train_vision.py` |
 | 听觉 JEPA | `traceformer/audio.py` · `tools/train_audio.py` |
@@ -42,3 +43,13 @@
 | 训练 | `tools/train_bpe.py --arch grid|transformer|trace` |
 | 看板 / 监控 | `tools/dashboard.py`（:8777）· `/mini` |
 | 发布自检 | `tools/release_check.py` · `tools/pipeline_metrics.py` |
+
+## 三、记忆层语义（2026-12-27 手写批注）
+
+| 层 | 语义 | 说明 |
+|---|---|---|
+| **L1** | 当前近义集（当前上下文）| 段内稠密注意力窗口（T×T）|
+| **L2** | 单点 / 要点 | 段末写入的短期池（环形 64）|
+| **L3** | 项目 / 事项 | L2→L3 晋升（需 `"L3" in levels`）|
+| **L4** | 大点 / 框架（思维导图）| 任务末沉淀（需 `"L4" in write_levels`）|
+| 模式 | `normal` 仅 L1/L2；`work` 放开全部 | `policy.py CapacityLock.decide(mode=)` |

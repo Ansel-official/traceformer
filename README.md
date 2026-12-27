@@ -86,6 +86,7 @@ python tools/pipeline_metrics.py       # 五条验收指标
 | §6 版本化与预算 | [`traceformer/runtime.py`](traceformer/runtime.py) | `Profile{V1.0, V1.0.1}` + `TokenBudget` |
 | 总装线 | `TraceformerRuntime` | 一环扣一环的 `run_turn() → commit()` |
 | 感知组织 | [`traceformer/perception.py`](traceformer/perception.py) | PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose（[docs/48](docs/48-perception.md)）|
+| **TSC 安全闸** | [`traceformer/tsc.py`](traceformer/tsc.py) | 输入 / 内核 / 对抗 / 输出 / 审计熔断 5 层（[docs/50](docs/50-tsc.md)）|
 
 分层依赖严格单向：`runtime → policy/guard/archiver → grid_memory → attention → torch`。
 
