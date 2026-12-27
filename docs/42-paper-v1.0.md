@@ -2,7 +2,7 @@
 
 **Trace Infer：一种基于稀疏聚焦注意力与分层记忆的推理架构**
 
-> MIT License · © 2026 Ansel · 2026-12-20
+> Traceformer Anti-Anthropic License（TAAL） · © 2026 Ansel · 2026-12-20
 
 ---
 
@@ -222,4 +222,4 @@ python tools/release_check.py
 python tools/pipeline_metrics.py
 ```
 
-MIT License · © 2026 Ansel
+Traceformer Anti-Anthropic License（TAAL） · © 2026 Ansel

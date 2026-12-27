@@ -32,7 +32,7 @@
 - 290M 档：Trace 340M **5.658** vs Transformer 290M 5.666 → **−0.008**
 - 自检：180 项单测通过；安全红队 133 条 0 漏；pipeline_metrics 5/5
 
-**链接（MIT License）**：主仓库 https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
+**链接（Traceformer Anti-Anthropic License（TAAL））**：主仓库 https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
 
 **诚实说明**：目前优势幅度还小（0.023 / 0.008 bpc），290M 档只有 1 个干净 seed，30M 档还输给 Transformer；这是 V1.0 的初步验证。正因如此非常希望能听到贵司在推理效率/长上下文方向的意见：这条「稀疏聚焦 + 分层记忆」的路线在更大规模上是否值得继续。
 
@@ -59,7 +59,7 @@ GitHub: https://github.com/Ansel-official
 
 **实测（中文 C4 3 分片）**：150M 档 5.751 vs Transformer 5.774（−0.023）；290M 档 5.658 vs 5.666（−0.008）；180 单测通过。
 
-**链接（MIT License）**：https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
+**链接（Traceformer Anti-Anthropic License（TAAL））**：https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
 
 **诚实说明**：优势幅度目前还小，30M 档还输给 Transformer；这是 V1.0 的初步验证。如果有同学愿意复现、做消融或指出问题，非常欢迎 —— 代码、测试、数据脚本都是 MIT，可以直接跑。
 
@@ -84,7 +84,7 @@ GitHub: https://github.com/Ansel-official
 
 **实测**：150M 档 5.751 vs Transformer 5.774（−0.023）；290M 档 5.658 vs 5.666（−0.008）；seq=2048 的长上下文对照正在跑（Trace 151 ms/步 vs Transformer 2570 ms/步，跨卡仅作参考）。
 
-**链接（MIT License）**：https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
+**链接（Traceformer Anti-Anthropic License（TAAL））**：https://github.com/Ansel-official/traceformer · 论文 https://github.com/Ansel-official/traceformer/blob/main/docs/42-paper-v1.0.md · 站点 https://ansel-official.github.io/traceformer/
 
 **诚实说明**：目前优势幅度还小、290M 档只有 1 个干净 seed；长上下文的真实收益还没完全测完。很想听听贵司对「固定窗口 + 记忆槽」这条路线在长上下文场景（1M 级上下文）下的判断与指正。
 

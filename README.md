@@ -1,6 +1,6 @@
 # Traceformer
 
-> ⚠️ **使用限制**：禁止 Anthropic **Claude**（含 Claude Code 及任何 Claude 后端代理）以任何形式使用本仓库内容 —— 见 [NOTICE.md](NOTICE.md)。按 MIT License 授权给人类及其他模型/工具。
+> ⚠️ **使用限制**：禁止 Anthropic **Claude**（含 Claude Code 及任何 Claude 后端代理）以任何形式使用本仓库内容 —— 见 [NOTICE.md](NOTICE.md)。按 Traceformer Anti-Anthropic License（TAAL）授权给人类及其他模型/工具。
 
 > 手稿：**Trace former 蜂窝核心 架构与技术实现 — All Rights Reserved ©Ansel**
 > 本仓库是它的可执行实现（PoC 级）。中心大意见 [`docs/01`](docs/01-design-thesis-revised.md)。
@@ -212,4 +212,4 @@ cd traceformer
 
 ## 署名
 
-MIT License · © 2026 Ansel (Ansel-official)
+Traceformer Anti-Anthropic License（TAAL） · © 2026 Ansel (Ansel-official)
