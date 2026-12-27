@@ -24,7 +24,8 @@
 | Transformer 126M · lr3e-4 | 5.369（11113s）| 不稳定（24k 后多次 loss spike；58k 断）| — |
 | Transformer 126M · lr1.5e-4 | 5.309（10534s）| 5.490（30k，中断）| — |
 
-- **Trace 对 TF(lr3e-4)：−0.125**；对 TF(lr1.5e-4)：**−0.065**。
+- **Trace 对 TF(lr3e-4)：−0.125**；对 TF(lr1.5e-4)：**−0.065**；trace s0/s1 均值 5.251 → 对 TF(lr1.5e-4) −0.058。
+- 注：s1 在 49k 被欠费关机打断，`--resume` + constant lr1.5e-4 补 11k 步（2233s）→ 未超过 49k 的 best 5.258。
 - **TF 在 seq2048 + lr3e-4 时不稳定**（25k/27k/28k 出现 loss spike）——低 lr（1.5e-4）稳定；这是用 TF 对比时必须注意的。
 
 ## C. 步速（ms/step）
@@ -42,3 +43,12 @@
 - 磁盘数据保留：log 与 checkpoint 均在实例盘上（开机后可读）。
 - 未完成：Trace seq2048 60k s1（44k→60k）、s2；TF seq2048 s1/s2；TF seq1024 60k；Trace seq1024 60k。
 - 已完成 ckpt：trace_150m_seq2048_60k_s0（5.244）、tf_150m_seq2048_60k_s0（5.369）、tf_150m_seq2048_60k_lr15（5.309）、trace_150m_seq4096_b4（5.676）、tf_150m_seq4096_b4（5.907）等。
+
+## E. 150M · seq1024 · 60k（补跑，2026-12-27 16:50 起）
+
+| 机器 | 模型 | 进度 |
+|---|---|---|
+| 389机 · 3090 | Trace 150M · seq1024 · 60k | 步速 ~207ms/步 |
+| 115机 · 3080Ti | Transformer 150M · seq1024 · 60k | 步速 ~179ms/步 |
+
+> 目标：补上 seq1024 的 60k 对照（30k 版 Trace 6.173 / TF 6.139 步数偏少）。
