@@ -31,6 +31,11 @@
 | 输入与去废话 | `traceformer/ingest.py`（strip_fluff / fluff_ratio） |
 | Amphibolite 安全 | `traceformer/amphibolite.py` · `review.py` · `guard.py` |
 | **TSC** 全链路安全闸 | `traceformer/tsc.py`（输入/内核/对抗/输出/审计熔断 5 层）· `tools/tsc_audit.py` · docs/50 |
+| **Trace MOE Master** | `traceformer/moe_master.py`（主脑 + 专家席可插拔 / 算力自适应 / 防塌陷）· docs/52 |
+| **多模态融合** | `traceformer/multimodal.py`（V-JEPA 视觉 + 听觉 + 文本）|
+| **开放 API** | `traceformer/api.py`（`python -m traceformer.api --port 8788`，零依赖）|
+| **沙盒虚拟世界** | `traceformer/sandbox.py`（Q-learning 类人训练环境）|
+| 数据看板 | `tools/board.py`（PNG 看板，微信汇报用）|
 | Aero Plasma Agent | `traceformer/agents.py`（AgentHub + 4 agents） |
 | 视觉 JEPA | `traceformer/vision.py` · `tools/train_vision.py` |
 | 听觉 JEPA | `traceformer/audio.py` · `tools/train_audio.py` |

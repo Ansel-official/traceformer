@@ -87,6 +87,10 @@ python tools/pipeline_metrics.py       # 五条验收指标
 | 总装线 | `TraceformerRuntime` | 一环扣一环的 `run_turn() → commit()` |
 | 感知组织 | [`traceformer/perception.py`](traceformer/perception.py) | PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose（[docs/48](docs/48-perception.md)）|
 | **TSC 安全闸** | [`traceformer/tsc.py`](traceformer/tsc.py) | 输入 / 内核 / 对抗 / 输出 / 审计熔断 5 层（[docs/50](docs/50-tsc.md)）|
+| **Trace MOE Master** | [`traceformer/moe_master.py`](traceformer/moe_master.py) | 主脑 + 专家席（可插拔 / 算力自适应 / 防塌陷）|
+| **多模态** | [`traceformer/multimodal.py`](traceformer/multimodal.py) | V-JEPA 视觉 + 听觉 + 文本融合 |
+| **开放 API** | [`traceformer/api.py`](traceformer/api.py) | `python -m traceformer.api --port 8788` |
+| **沙盒虚拟世界** | [`traceformer/sandbox.py`](traceformer/sandbox.py) | 类人训练（Q-learning + 好奇 + 有限感官）|
 
 分层依赖严格单向：`runtime → policy/guard/archiver → grid_memory → attention → torch`。
 
@@ -138,7 +142,7 @@ traceformer/
 ├── tools/p0_session.py   # P0 跨会话 L4 注入（docs/11）
 ├── tools/p1_realtext.py  # P1 真实文本 char-LM（docs/12）
 ├── tools/profile_step.py # 墙钟拆解 + 段长扫描（docs/13）
-├── tests/                # 211 条 unittest（24 个文件）（无第三方依赖）
+├── tests/                # 253 条 unittest（27 个文件）（无第三方依赖）
 └── train_poc.py          # 显存/耗时对比脚本
 ```
 
@@ -149,7 +153,7 @@ traceformer/
 ```powershell
 cd traceformer
 
-# 单元测试：211 条（24 个文件）
+# 单元测试：253 条（27 个文件）
 & "E:\zephyr1\venv\Scripts\python.exe" -m unittest discover -s tests -t .
 
 # 端到端六段链路验证（CPU / 离线 / 不联网）
