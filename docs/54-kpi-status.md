@@ -22,3 +22,12 @@
 | 115 · TF 150M seq1024 60k | 25k/60k · 6.165 · 181ms |
 | 本地 · 30M TF seq1024 60k | 39k/60k · 6.616 · 132ms |
 | 本地 · 30M Trace seq1024 60k | **6.489 完成** |
+
+
+## 追加（18:50）
+
+- 补齐十二文档：`clock.py`（原子钟）· `supervisor.py`（独立督查）· `framework.py`（Work 版强制框架）· `dlc/transformer_dlc.py`（Transformer DLC）· `models/moe_master_lm.py`（MoeMasterLM，零 attention + MoE）
+- 架构对齐：主线零 attention（GridOnly / MoeMasterLM / Trace Infer 稀疏聚焦）；Transformer 仅基线 + DLC
+- 检查：**263 tests OK** · TSC 20/20 · redteam 133→0 · 本地 30M Trace seq1024 60k 塌缩检查通过（latent_std 0.476 / mean_cos −0.063）
+- MoeMasterLM `--arch moe` CPU smoke 60 步：14.08 → 12.316 bpc
+- 新文档：`docs/55-twelve-docs-check.md`、`docs/56-arch-alignment.md`
