@@ -26,7 +26,7 @@ table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;paddin
 <tr><td>30M</td><td>6.655</td><td><b>6.369</b></td><td>TF 好 0.286</td></tr>
 <tr><td>150M</td><td><b>5.751</b>（3 seed 均值）</td><td>5.774（2 seed 均值）</td><td>Trace 好 0.023</td></tr>
 <tr><td>290M</td><td><b>5.658</b></td><td>5.666</td><td>Trace 好 0.008</td></tr></table>
-<p class="small">自检：180 tests OK · 安全红队 133 条 0 漏 · pipeline_metrics 5/5</p>
+<p class="small">自检：253 tests OK · 安全红队 133 条 0 漏 · TSC 审查 20/20 · pipeline_metrics 5/5</p>
 <h2>AA 式加权评分（自评，2026-12-20）</h2>
 <table><tr><th>模型</th><th>bpc</th><th>ms/step</th><th>总分</th></tr>
 <tr><td><b>Trace 150M</b></td><td>5.751</td><td>57</td><td><b>87.1</b></td></tr>
@@ -41,6 +41,14 @@ table{border-collapse:collapse;width:100%} td,th{border:1px solid #d0d7de;paddin
 <tr><td>2048</td><td><b>5.680</b></td><td>5.769</td><td>−0.089</td></tr>
 <tr><td>4096</td><td><b>5.676</b></td><td>5.907</td><td>−0.231</td></tr></table>
 <p class="small">seq2048 · 60k 步（983M tokens）：Trace <b>5.244</b> vs Transformer 5.369（lr3e-4）/ 5.309（lr1.5e-4）→ −0.125 / −0.065。详见 <a href="49-v2-long-context-2026-12-27.md">docs/49</a>（2026-12-27 07:50 AutoDL 欠费关机中断，s1/s2 与 seq1024 60k 待续）。</p>
+<h2>完全体（Full Stack · 2026-12-27）</h2>
+<ul>
+<li><a href="50-tsc.md">TSC 全链路安全闸</a> —— 输入 / 内核自我防御 / 对抗式检查 / 输出安全与保密 / 审计熔断（<code>traceformer/tsc.py</code>，20/20 PASS）</li>
+<li><a href="48-perception.md">感知组织 PerceptionHub</a> —— PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose（真抓屏 + NCC 跟踪 + Win32 鼠标键盘）</li>
+<li><a href="52-full-stack.md">Trace MOE Master · 多模态 · 开放 API · 沙盒虚拟世界</a></li>
+<li><a href="53-jepa-notes.md">JEPA 研究参考笔记</a></li>
+<li><code>python -m traceformer.api --port 8788</code> → <code>/health /experts /moe /tsc /perception /sandbox /remember</code></li>
+</ul>
 <h2>失败记录 / 负结果</h2>
 <p><a href="43-failures-and-negatives.md">docs/43 —— 全部失败与负结果（JEPA / decay / anchor / recency / topk16 / seg 扫描 …）</a></p>
 <h2>文档与手稿</h2>
