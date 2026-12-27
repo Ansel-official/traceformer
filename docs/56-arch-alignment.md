@@ -26,3 +26,7 @@
 - [x] Transformer DLC 未加载时零依赖（`TransformerDLC()` → `generate` 返回"未加载"）
 - [x] 主线推理（MoE Master / TSC / 感知 / 多模态 / 沙盒）不依赖 Transformer
 - [ ] 待做：把 R1 / 开源 Transformer 模型"换架构"（DLC 壳 + 分水岭路由）—— 后续在 GPU 机上试
+
+## 审计（2026-12-28）
+
+`python tools/arch_audit.py` → **PASS**：源码扫描（Transformer 字样只在白名单：基线 `models/lm.py`、`modules/transformer_layer.py`、`dlc/`、共享注意力内核与 re-export）+ 模型实例检查（GridOnlyLM / MoeMasterLM attn_keys=0）+ DLC 默认导入隔离（否）。
