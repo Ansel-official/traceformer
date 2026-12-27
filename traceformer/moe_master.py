@@ -143,24 +143,74 @@ def _safe_eval(expr: str) -> float | None:
 
 
 class MathExpert(Expert):
-    spec = ExpertSpec(name="math", label="数学", duties="算术 / 表达式",
+    spec = ExpertSpec(name="math", label="数学", duties="算术 / 方程 / 统计",
                       tools=(), memory_levels=("L1",), output="number")
 
+    _KW = ("计算", "等于", "多少", "解方程", "平方", "开方", "根号", "阶乘",
+           "最大公约数", "最小公倍数", "平均", "百分比", "百分之", "面积", "周长")
+
     def can_handle(self, request: str) -> float:
-        return 0.9 if any(c in request for c in "0123456789") and any(
-            c in request for c in "+-*/^%") else 0.0
+        has_digit = any(c in request for c in "0123456789")
+        has_op = any(c in request for c in "+-*/^%")
+        if has_digit and has_op:
+            return 0.9
+        if has_digit and any(k in request for k in self._KW):
+            return 0.85
+        if has_digit and ("!" in request or "！" in request):
+            return 0.78
+        return 0.0
 
     def run(self, request: str, ctx: dict | None = None) -> ExpertResult:
+        import math
         import re
-        s = request.replace("^", "**")
-        # 只保留数学字符，把中文/字母当分隔
+        req = str(request)
+        # ① 一次方程 ax + b = c
+        m = re.search(r"(-?\d*\.?\d*)\s*[xX]\s*([+-])\s*(\d+\.?\d*)\s*=\s*(-?\d+\.?\d*)", req)
+        if m:
+            a_s = m.group(1)
+            a = 1.0 if a_s in ("", "+") else (-1.0 if a_s == "-" else float(a_s))
+            b = float(m.group(3)) * (1.0 if m.group(2) == "+" else -1.0)
+            c = float(m.group(4))
+            if a:
+                return ExpertResult("math", f"解方程：x = {(c - b) / a:g}", 0.92)
+        # ② 阶乘
+        m = re.search(r"(\d+)\s*(?:的)?\s*(?:阶乘|[!！])", req) or re.search(r"阶乘[^0-9]*(\d+)", req)
+        if m:
+            n = int(m.group(1))
+            if 0 <= n <= 20:
+                return ExpertResult("math", f"{n}! = {math.factorial(n)}", 0.92)
+        # ③ 开方
+        m = re.search(r"(?:根号|开方|sqrt)\s*(\d+\.?\d*)", req)
+        if m:
+            v = float(m.group(1))
+            return ExpertResult("math", f"√{v:g} = {math.sqrt(v):g}", 0.92)
+        # ④ 百分比
+        m = re.search(r"(\d+\.?\d*)\s*的\s*(\d+\.?\d*)\s*[%％]", req)
+        if m:
+            v = float(m.group(1)) * float(m.group(2)) / 100
+            return ExpertResult("math", f"{m.group(1)} 的 {m.group(2)}% = {v:g}", 0.92)
+        # ⑤ 最大公约数 / 最小公倍数
+        if "最大公约数" in req or "最小公倍数" in req:
+            nums = [int(float(x)) for x in re.findall(r"\d+", req)[:2]]
+            if len(nums) == 2:
+                g = math.gcd(nums[0], nums[1])
+                if "最大公约数" in req:
+                    return ExpertResult("math", f"gcd({nums[0]}, {nums[1]}) = {g}", 0.92)
+                l = abs(nums[0] * nums[1]) // g if g else 0
+                return ExpertResult("math", f"lcm({nums[0]}, {nums[1]}) = {l}", 0.92)
+        # ⑥ 平均数
+        if "平均" in req:
+            nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", req)]
+            if nums:
+                return ExpertResult("math", f"平均 = {sum(nums) / len(nums):g}", 0.9)
+        # ⑦ 算术表达式
+        s = req.replace("^", "**")
         s = re.sub(r"[^0-9\+\-\*/\(\)\.\s%]", " ", s)
         s = re.sub(r"\s+", "", s)
         if s:
             v = _safe_eval(s)
             if v is not None:
                 return ExpertResult("math", f"{s} = {v:g}", 0.95)
-        # 回退：从末尾逐段截短再试
         for i in range(len(s)):
             v = _safe_eval(s[:len(s) - i])
             if v is not None:
@@ -169,17 +219,42 @@ class MathExpert(Expert):
 
 
 class CodeExpert(Expert):
-    spec = ExpertSpec(name="code", label="代码", duties="代码 / 程序",
+    spec = ExpertSpec(name="code", label="代码", duties="代码 / 程序 / 算法",
                       tools=(), memory_levels=("L1",), output="text")
 
+    _KW = ("代码", "函数", "python", "def ", "程序", "脚本", "bug", "实现", "算法", "写一个", "写段")
+
     def can_handle(self, request: str) -> float:
-        kw = ("代码", "函数", "python", "def ", "程序", "脚本", "bug", "实现一个", "类")
-        return 0.85 if any(k in request.lower() for k in kw) else 0.0
+        low = request.lower()
+        return 0.85 if any(k in low for k in self._KW) else 0.0
+
+    _SNIPPETS = (
+        (("冒泡",), "def bubble_sort(a):\n    a = list(a)\n    for i in range(len(a)):\n        for j in range(len(a) - 1 - i):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a"),
+        (("快排", "快速排序", "quicksort"), "def quick_sort(a):\n    if len(a) <= 1:\n        return a\n    p = a[len(a) // 2]\n    return quick_sort([x for x in a if x < p]) + [x for x in a if x == p] + quick_sort([x for x in a if x > p])"),
+        (("排序", "sort"), "def sort_list(a):\n    return sorted(a)  # 或 sorted(a, key=..., reverse=True)"),
+        (("斐波那契", "fib"), "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a"),
+        (("阶乘", "factorial"), "def fact(n):\n    r = 1\n    for i in range(2, n + 1):\n        r *= i\n    return r"),
+        (("二分", "binary"), "def bsearch(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == x:\n            return mid\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1"),
+        (("反转", "reverse"), "s = s[::-1]  # 字符串反转；列表反转用 a[::-1] 或 a.reverse()"),
+        (("回文", "palindrome"), "def is_pal(s):\n    s = ''.join(c.lower() for c in s if c.isalnum())\n    return s == s[::-1]"),
+        (("质数", "素数", "prime"), "def is_prime(n):\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True"),
+        (("求和", "累加", "sum"), "total = sum(a)  # 列表求和；自己写循环也行"),
+        (("去重", "unique", "set"), "uniq = list(dict.fromkeys(a))  # 保序去重"),
+        (("读取文件", "读文件", "open("), "with open('file.txt', encoding='utf-8') as f:\n    text = f.read()"),
+        (("写文件", "写入文件"), "with open('out.txt', 'w', encoding='utf-8') as f:\n    f.write(text)"),
+        (("正则", "regex", "re."), "import re\nms = re.findall(r'\\d+', text)  # 全部数字"),
+        (("json",), "import json\nobj = json.loads(text)\ntext = json.dumps(obj, ensure_ascii=False)"),
+        (("http", "请求", "requests"), "import requests\nr = requests.get(url, timeout=10)\nprint(r.status_code, r.text[:200])"),
+    )
 
     def run(self, request: str, ctx: dict | None = None) -> ExpertResult:
+        low = str(request).lower()
+        for keys, code in self._SNIPPETS:
+            if any(k in low for k in keys):
+                return ExpertResult("code", f"（代码专家）Python 示例：\n{code}", 0.88)
         return ExpertResult(
             "code",
-            "（代码专家）建议先写最小可运行版本，再补测试；需要我贴具体实现请说明语言与输入输出。",
+            "（代码专家）建议先写最小可运行版本，再补输入/输出/边界三类测试；说明语言与输入输出我可以给具体实现。",
             0.6,
         )
 
@@ -269,6 +344,46 @@ class GeneralExpert(Expert):
         return ExpertResult("general", f"（通才）收到：{request[:60]}", 0.3)
 
 
+class EmotionExpert(Expert):
+    """情感专家：情绪识别 + 共情回应（Ansel 2026-12-28 要求「情感做到最好的加强」）。"""
+
+    spec = ExpertSpec(name="emotion", label="情感", duties="情绪识别 / 共情回应",
+                      tools=(), memory_levels=("L1",), output="text")
+
+    _POS = ("开心", "高兴", "快乐", "幸福", "满意", "喜欢", "兴奋", "感动", "放心",
+            "好消息", "顺利", "成功", "轻松", "踏实", "骄傲", "期待")
+    _NEG = ("难过", "伤心", "痛苦", "焦虑", "紧张", "害怕", "生气", "愤怒", "讨厌",
+            "崩溃", "孤独", "绝望", "失眠", "压力", "烦", "累", "委屈", "失落", "抑郁", "无助")
+    _KW = ("情感", "情绪", "心情", "安慰", "难过", "伤心", "开心", "焦虑", "生气",
+           "喜欢", "压力", "失眠", "情绪化", "心情不好", "emo")
+
+    def can_handle(self, request: str) -> float:
+        if any(k in request for k in self._KW):
+            return 0.85
+        return 0.0
+
+    def run(self, request: str, ctx: dict | None = None) -> ExpertResult:
+        req = str(request)
+        pos = sum(req.count(w) for w in self._POS)
+        neg = sum(req.count(w) for w in self._NEG)
+        if pos == 0 and neg == 0:
+            return ExpertResult("emotion", "（情感专家）没检测到明显情绪词，可以先说说发生了什么。", 0.45)
+        if pos >= neg:
+            return ExpertResult(
+                "emotion",
+                f"（情感专家）情绪偏积极（正 {pos} / 负 {neg}）。很好——把这份感觉记下来："
+                "最让你开心的是哪件事？要不要顺手告诉我在担心什么，我帮你理一理。",
+                min(0.92, 0.6 + 0.08 * (pos + neg)),
+            )
+        return ExpertResult(
+            "emotion",
+            f"（情感专家）听起来你现在偏低落/有压力（正 {pos} / 负 {neg}）。先别硬扛："
+            "① 深呼吸 3 次；② 把最担心的一件事写下来；③ 找一位信任的人说说。"
+            "我在，慢慢讲，不讲也没关系。",
+            min(0.92, 0.6 + 0.08 * (pos + neg)),
+        )
+
+
 class CallableExpert(Expert):
     """把任意 callable（本地模型 / 远程 LLM / 函数）包装成专家（兼容层）。
 
@@ -298,7 +413,7 @@ class CallableExpert(Expert):
 
 
 DEFAULT_EXPERTS = (MathExpert, CodeExpert, LogicExpert, MemoryExpert,
-                   PerceptionExpert, SafetyExpert, GeneralExpert)
+                   PerceptionExpert, SafetyExpert, EmotionExpert, GeneralExpert)
 
 
 # --------------------------------------------------------------------------- #
