@@ -32,16 +32,30 @@ import torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from traceformer.config import TraceFormerConfig  # noqa: E402
+# arch-aware loader (grid / trace / transformer / moe)
 from traceformer.models import GridOnlyLM  # noqa: E402
 from traceformer.tokenizer import load_tokenizer  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _build_lm(cfg, sd):
+    keys = set(sd)
+    if any(k.startswith("blocks.0.attn.") for k in keys):
+        from traceformer.models.lm import TinyTraceformerLM as M
+    elif any(k.startswith("blocks.0.ff.experts.") for k in keys):
+        from traceformer.models.moe_master_lm import MoeMasterLM as M
+    elif any(k.startswith("blocks.0.ffn.") for k in keys):
+        from traceformer.models.lm import TinyStandardLM as M
+    else:
+        M = GridOnlyLM
+    return M(cfg)
+
+
 def load(path, device):
     blob = torch.load(path, map_location=device, weights_only=False)
     cfg = TraceFormerConfig(**blob["cfg"])
-    model = GridOnlyLM(cfg).to(device).eval()
+    model = _build_lm(cfg, blob["state_dict"]).to(device).eval()
     model.load_state_dict(blob["state_dict"])
     tk = load_tokenizer(blob, os.path.join(ROOT, "checkpoints"))
     return model, cfg, tk
@@ -64,7 +78,7 @@ def sequential(model, prompt_ids, n_new, temperature, top_k, device):
 
 @torch.no_grad()
 def fill_gap(model, prefix_ids, gap_len, anchor_id, n_cand, temperature, top_k, device,
-             latent_weight=0.0, anchor_vec=None):
+             latent_weight=0.0, anchor_vec=None, self_weight=0.0):
     """从 prefix 之后填 gap_len 个 token，用右锚点回评取最优。
 
     **真批量并发**：K 个候选拼成一个 batch，一次 generate 全出来；
@@ -102,7 +116,7 @@ def fill_gap(model, prefix_ids, gap_len, anchor_id, n_cand, temperature, top_k, 
         av = av / (av.norm() + 1e-8)
         lat_score = lat @ av                            # cos 相似度 [B]
 
-    score = anchor_lp - 0.5 * self_lp + latent_weight * lat_score
+    score = anchor_lp - self_weight * self_lp + latent_weight * lat_score
     bi = int(score.argmax())
     best = cand[bi:bi + 1]
     hit = int(last[bi].argmax()) == anchor_id
@@ -112,13 +126,14 @@ def fill_gap(model, prefix_ids, gap_len, anchor_id, n_cand, temperature, top_k, 
 
 @torch.no_grad()
 def fill_gap_rounds(model, prefix_ids, gap_len, anchor_id, n_cand, temperature, top_k,
-                    device, latent_weight=0.0, anchor_vec=None, rounds=1):
+                    device, latent_weight=0.0, anchor_vec=None, rounds=1, self_weight=0.0):
     """多轮覆瓦（3.2.1 提升）：同一个 gap 采多轮候选，任一轮命中就提前返回该轮。"""
     best, best_hit = None, False
     for _ in range(max(1, int(rounds))):
         best, best_hit = fill_gap(model, prefix_ids, gap_len, anchor_id, n_cand,
                                   temperature, top_k, device,
-                                  latent_weight=latent_weight, anchor_vec=anchor_vec)
+                                  latent_weight=latent_weight, anchor_vec=anchor_vec,
+                                  self_weight=self_weight)
         if best_hit:
             break
     return best, best_hit
@@ -204,7 +219,7 @@ def pick_anchors(model, prompt_ids, n_new, n_anchors, device, mode="confidence",
 
 @torch.no_grad()
 def gen_321(model, prompt_ids, n_new, n_anchors, n_cand, temperature, top_k, device,
-            anchor_mode="confidence", tk=None, latent_weight=0.0, rounds=1):
+            anchor_mode="confidence", tk=None, latent_weight=0.0, rounds=1, self_weight=0.0):
     """骨架 → 两端/中部覆瓦。返回 (输出 ids, 命中率, 骨架 anchors)。
 
     latent_weight > 0 时，每个候选的 latent（embedding 均值）会和右锚点的
@@ -221,7 +236,8 @@ def gen_321(model, prompt_ids, n_new, n_anchors, n_cand, temperature, top_k, dev
         gap_len = p - cur_pos
         anchor_vec = model.tok_emb(torch.tensor([aid], device=device))[0]
         gap, hit = fill_gap_rounds(model, out, gap_len, aid, n_cand, temperature, top_k, device,
-                                   latent_weight=latent_weight, anchor_vec=anchor_vec, rounds=rounds)
+                                   latent_weight=latent_weight, anchor_vec=anchor_vec,
+                                   rounds=rounds, self_weight=self_weight)
         out = torch.cat([out, gap, torch.tensor([[aid]], dtype=torch.long, device=device)], dim=1)
         hits += 1 if hit else 0
         cur_pos = p + 1
@@ -282,6 +298,10 @@ def main() -> None:
     ap.add_argument("--top-k", type=int, default=40, dest="top_k")
     ap.add_argument("--trials", type=int, default=6, help=">1 时多次试验取平均")
     ap.add_argument("--rounds", type=int, default=1, help="多轮覆瓦：同一 gap 采几轮（命中即停）")
+    ap.add_argument("--self-weight", type=float, default=0.0, dest="self_weight",
+                    help="候选自身似然的惩罚权重（默认 0：只按右锚点概率打分）")
+    ap.add_argument("--latent-weight", type=float, default=0.0, dest="latent_weight",
+                    help="JEPA latent 一致性权重")
     ap.add_argument("--device", default="auto")
     args = ap.parse_args()
 
@@ -302,7 +322,8 @@ def main() -> None:
 
     t0 = time.time()
     out, hit, anchors = gen_321(model, prompt_ids, args.new, args.anchors, args.cand,
-                                args.temperature, args.top_k, device, rounds=args.rounds)
+                                args.temperature, args.top_k, device, rounds=args.rounds,
+                                self_weight=args.self_weight, latent_weight=args.latent_weight)
     t_321 = time.time() - t0
     text_321 = tk.decode(out[0, prompt_ids.shape[1]:].tolist())
 
