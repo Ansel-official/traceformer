@@ -142,7 +142,7 @@ traceformer/
 ├── tools/p0_session.py   # P0 跨会话 L4 注入（docs/11）
 ├── tools/p1_realtext.py  # P1 真实文本 char-LM（docs/12）
 ├── tools/profile_step.py # 墙钟拆解 + 段长扫描（docs/13）
-├── tests/                # 269 条 unittest（29 个文件）（无第三方依赖）
+├── tests/                # 274 条 unittest（30 个文件）（无第三方依赖）
 └── train_poc.py          # 显存/耗时对比脚本
 ```
 
@@ -153,7 +153,7 @@ traceformer/
 ```powershell
 cd traceformer
 
-# 单元测试：269 条（29 个文件）
+# 单元测试：274 条（30 个文件）
 & "E:\zephyr1\venv\Scripts\python.exe" -m unittest discover -s tests -t .
 
 # 端到端六段链路验证（CPU / 离线 / 不联网）

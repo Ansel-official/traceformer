@@ -95,6 +95,16 @@ def handle(app: dict, method: str, path: str, body: dict | None = None) -> tuple
         ok = master.remember(str(body.get("fact", "")))
         return 200, {"ok": ok, "memory_size": len(master.memory)}
 
+    if path == "/speech/say" and method == "POST":
+        from .speech import speak
+        r = speak(str(body.get("text", "")), wav_path=body.get("wav"))
+        return (200 if r.ok else 500), dict(r)
+
+    if path == "/speech/hear" and method == "POST":
+        from .speech import listen
+        r = listen(str(body.get("wav", "")), lang=str(body.get("lang", "zh-CN")))
+        return (200 if r.ok else 500), dict(r)
+
     return 404, {"error": "not found", "path": path}
 
 
