@@ -59,3 +59,10 @@ class TestSpeechUnit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestPerceptionVoice(unittest.TestCase):
+    def test_hub_has_voice(self):
+        from traceformer.perception import PerceptionHub
+        h = PerceptionHub()
+        self.assertIsNotNone(h.voice)
+        self.assertTrue(hasattr(h, "speak") and hasattr(h, "listen"))

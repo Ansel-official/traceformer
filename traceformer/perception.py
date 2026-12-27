@@ -240,6 +240,26 @@ class PerceptionHub:
         self.finger = AdaFinger()
         self.nose = FoxNose()
         self.touch = TouchSense()
+        self._voice = None
+
+    @property
+    def voice(self):
+        """语音通道（TTS/ASR）—— 懒加载，Windows SAPI 后端。"""
+        if self._voice is None:
+            from .speech import VoiceChannel
+            self._voice = VoiceChannel()
+        return self._voice
+
+    def speak(self, text: str, wav_path: str | None = None):
+        """说得出话：TTS。"""
+        return self.voice.say(text, wav_path=wav_path)
+
+    def listen(self, wav_path: str):
+        """听得懂人话：ASR。"""
+        return self.voice.hear(wav_path)
+
+    def roundtrip(self, text: str, wav_path: str | None = None) -> dict:
+        return self.voice.roundtrip(text, wav_path=wav_path)
 
     def query_eye(self) -> str | None:
         """主脑查询「我现在盯的是谁」。"""
