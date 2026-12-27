@@ -446,3 +446,28 @@ def _hub_perceive_screen(self):
 
 PerceptionHub.screen = property(_hub_screen)
 PerceptionHub.perceive_screen = _hub_perceive_screen
+
+
+def _screen_snap(self, path=None):
+    """拍摄：抓屏并保存为 PNG（给"每个能力都要证明能用"用）。"""
+    import os as _os
+    import tempfile as _tempfile
+    import time as _time
+    if not self.available:
+        return {"ok": False, "error": "PIL not available"}
+    from PIL import ImageGrab
+    img = ImageGrab.grab()
+    if path is None:
+        path = _os.path.join(_tempfile.gettempdir(), "tf_snap_%d.png" % int(_time.time()))
+    img.save(path)
+    return {"ok": True, "path": path, "size": list(img.size), "ts": _time.time()}
+
+
+ScreenWorld.snap = _screen_snap
+
+
+def _hub_snap(self, path=None):
+    return self.screen.snap(path)
+
+
+PerceptionHub.snap = _hub_snap

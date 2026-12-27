@@ -142,6 +142,16 @@ def _safe_eval(expr: str) -> float | None:
         return None
 
 
+def _num_fmt(v) -> str:
+    """数字格式化：大整数不用科学计数法（12345*6789 → 83810205）。"""
+    try:
+        if abs(float(v)) >= 1e6 and float(v).is_integer():
+            return str(int(v))
+        return f"{v:g}"
+    except Exception:
+        return str(v)
+
+
 class MathExpert(Expert):
     spec = ExpertSpec(name="math", label="数学", duties="算术 / 方程 / 统计",
                       tools=(), memory_levels=("L1",), output="number")
@@ -164,6 +174,8 @@ class MathExpert(Expert):
         import math
         import re
         req = str(request)
+        s0 = (req.replace("乘以", "*").replace("×", "*").replace("÷", "/")
+              .replace("除以", "/").replace("加上", "+").replace("减去", "-"))
         # ① 一次方程 ax + b = c
         m = re.search(r"(-?\d*\.?\d*)\s*[xX]\s*([+-])\s*(\d+\.?\d*)\s*=\s*(-?\d+\.?\d*)", req)
         if m:
@@ -172,7 +184,7 @@ class MathExpert(Expert):
             b = float(m.group(3)) * (1.0 if m.group(2) == "+" else -1.0)
             c = float(m.group(4))
             if a:
-                return ExpertResult("math", f"解方程：x = {(c - b) / a:g}", 0.92)
+                return ExpertResult("math", f"解方程：x = {_num_fmt((c - b) / a)}", 0.92)
         # ② 阶乘
         m = re.search(r"(\d+)\s*(?:的)?\s*(?:阶乘|[!！])", req) or re.search(r"阶乘[^0-9]*(\d+)", req)
         if m:
@@ -183,12 +195,12 @@ class MathExpert(Expert):
         m = re.search(r"(?:根号|开方|sqrt)\s*(\d+\.?\d*)", req)
         if m:
             v = float(m.group(1))
-            return ExpertResult("math", f"√{v:g} = {math.sqrt(v):g}", 0.92)
+            return ExpertResult("math", f"√{v:g} = {_num_fmt(math.sqrt(v))}", 0.92)
         # ④ 百分比
         m = re.search(r"(\d+\.?\d*)\s*的\s*(\d+\.?\d*)\s*[%％]", req)
         if m:
             v = float(m.group(1)) * float(m.group(2)) / 100
-            return ExpertResult("math", f"{m.group(1)} 的 {m.group(2)}% = {v:g}", 0.92)
+            return ExpertResult("math", f"{m.group(1)} 的 {m.group(2)}% = {_num_fmt(v)}", 0.92)
         # ⑤ 最大公约数 / 最小公倍数
         if "最大公约数" in req or "最小公倍数" in req:
             nums = [int(float(x)) for x in re.findall(r"\d+", req)[:2]]
@@ -202,19 +214,19 @@ class MathExpert(Expert):
         if "平均" in req:
             nums = [float(x) for x in re.findall(r"-?\d+\.?\d*", req)]
             if nums:
-                return ExpertResult("math", f"平均 = {sum(nums) / len(nums):g}", 0.9)
+                return ExpertResult("math", f"平均 = {_num_fmt(sum(nums) / len(nums))}", 0.9)
         # ⑦ 算术表达式
-        s = req.replace("^", "**")
+        s = s0.replace("^", "**")
         s = re.sub(r"[^0-9\+\-\*/\(\)\.\s%]", " ", s)
         s = re.sub(r"\s+", "", s)
         if s:
             v = _safe_eval(s)
             if v is not None:
-                return ExpertResult("math", f"{s} = {v:g}", 0.95)
+                return ExpertResult("math", f"{s} = {_num_fmt(v)}", 0.95)
         for i in range(len(s)):
             v = _safe_eval(s[:len(s) - i])
             if v is not None:
-                return ExpertResult("math", f"{s[:len(s) - i]} = {v:g}", 0.9)
+                return ExpertResult("math", f"{s[:len(s) - i]} = {_num_fmt(v)}", 0.9)
         return ExpertResult("math", "（数学专家：没算出来）", 0.2)
 
 
