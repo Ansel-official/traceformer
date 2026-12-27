@@ -32,6 +32,9 @@ code{background:#eef2f9;padding:1px 5px;border-radius:4px;font-size:90%}
 .card b{display:block;margin-bottom:2px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
 @media (max-width:480px){section{padding:13px;border-radius:12px}th,td{padding:7px 8px;font-size:13px}table{min-width:440px}}
+.searchbox{padding:14px 16px}
+#q{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;outline:none;background:#fff}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(9,105,218,.12)}
 </style>
 </head>
 <body>
@@ -47,6 +50,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
 </nav>
 </div></header>
 <main>
+<section class="searchbox">
+<input id="q" type="search" placeholder="站内搜索：文档 / 数据 / 关键词…（如：seq2048、TSC、语音、V1.2）" autocomplete="off">
+<div id="qcount" class="small"></div>
+</section>
 
 <section>
 <h2>V2 长上下文（同 tokens 245.8M · bpc↓）</h2>
@@ -122,6 +129,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
 </section>
 
 </main>
+<script>
+(function(){
+  var q = document.getElementById('q');
+  var cnt = document.getElementById('qcount');
+  if(!q) return;
+  var items = Array.prototype.slice.call(document.querySelectorAll('main li, main tr, main .card, main p'));
+  function norm(t){ return (t||'').toLowerCase(); }
+  q.addEventListener('input', function(){
+    var v = norm(q.value.trim());
+    if(!v){ items.forEach(function(el){ el.style.display=''; }); cnt.textContent=''; return; }
+    var n = 0;
+    items.forEach(function(el){
+      var hit = norm(el.textContent).indexOf(v) >= 0;
+      el.style.display = hit ? '' : 'none';
+      if(hit) n++;
+    });
+    cnt.textContent = '匹配 ' + n + ' 条';
+  });
+})();
+</script>
 <footer>Traceformer · All Rights Reserved © Ansel · 2026</footer>
 </body>
 </html>
