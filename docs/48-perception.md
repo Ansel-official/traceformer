@@ -29,3 +29,18 @@
 
 - 207 tests OK（+11 perception 测试）
 - FoxNose / Touch 仅占位（等眼耳手跑稳再接硬件）
+
+## v2 真实后端（2026-12-27）
+
+| 能力 | 实现 |
+|---|---|
+| 抓屏 | `ScreenWorld.grab()`（Pillow ImageGrab；实测 1920x1080）|
+| 区域锁定 | `PeakEyePRO.lock_at(frame, box)` 存模板 |
+| 模板跟踪 | `track_frame(frame, radius=24)` 归一化互相关（`_ncc_find`）；score < min_conf → 视为干扰，不动锁定 |
+| 鼠标 | `AdaFinger.move_to(x,y)` / `click_at(x,y,button)`（Win32 SetCursorPos + mouse_event）|
+| 键盘输入 | `AdaFinger.send_text(text)`（SendInput + KEYEVENTF_UNICODE）|
+| 抓屏观测 | `PerceptionHub.perceive_screen()` → Observation |
+| 演示 | `python tools/perception_demo.py`（只读屏、不点击）|
+
+测试：15 项（原 11 + 4：合成帧跟踪 / 无关帧拒识 / ScreenWorld / AdaFinger 方法）
+实测：`perception_demo.py --frames 3` → 锁 `[840,460,240,160]`，3 帧 `tracked=True score=1.000`

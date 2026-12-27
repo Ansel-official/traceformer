@@ -258,3 +258,171 @@ class PerceptionHub:
         return {"kind": "perception_anchor", "modality": obs.modality,
                 "target": obs.target, "confidence": obs.confidence,
                 "ts": obs.ts, "tsc_required": True, "detail": obs.detail}
+
+# --------------------------------------------------------------------------- #
+# v2 真实后端（2026-12-27）：屏幕抓取 + 模板跟踪 + 真鼠标/键盘（Windows）
+# --------------------------------------------------------------------------- #
+import numpy as np
+
+
+def _to_gray(frame):
+    """numpy 图像 → float32 灰度（H×W）。"""
+    a = np.asarray(frame)
+    if a.ndim == 3 and a.shape[-1] >= 3:
+        return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]).astype(np.float32)
+    return a.astype(np.float32)
+
+
+def _ncc_find(frame_gray, tmpl_gray, cx, cy, radius=24, step=2):
+    """在 (cx, cy) 附近 ±radius 搜模板（归一化互相关）；返回 (score, x, y)。"""
+    h, w = frame_gray.shape
+    th, tw = tmpl_gray.shape
+    t = tmpl_gray - tmpl_gray.mean()
+    tn = float(np.sqrt((t * t).sum())) + 1e-6
+    best = (-2.0, cx, cy)
+    for dy in range(-radius, radius + 1, step):
+        for dx in range(-radius, radius + 1, step):
+            x = cx + dx
+            y = cy + dy
+            if x < 0 or y < 0 or x + tw > w or y + th > h:
+                continue
+            p = frame_gray[y:y + th, x:x + tw]
+            p = p - p.mean()
+            den = float(np.sqrt((p * p).sum())) + 1e-6
+            score = float((p * t).sum() / (den * tn))
+            if score > best[0]:
+                best = (score, x, y)
+    return best
+
+
+class ScreenWorld:
+    """屏幕世界：抓屏（Pillow ImageGrab）+ 交给 PeakEyePRO 锁定/跟踪。"""
+
+    def __init__(self):
+        try:
+            from PIL import ImageGrab  # noqa: F401
+            self.available = True
+        except Exception:
+            self.available = False
+
+    def grab(self):
+        from PIL import ImageGrab
+        img = ImageGrab.grab()
+        return np.asarray(img.convert("RGB"))
+
+    def lock_region(self, eye, box=None, name="screen"):
+        """抓当前屏幕，锁 box=(x,y,w,h)；默认屏幕中心 240x160。"""
+        frame = self.grab()
+        h, w = frame.shape[:2]
+        if box is None:
+            bw, bh = min(240, w // 3), min(160, h // 3)
+            box = (w // 2 - bw // 2, h // 2 - bh // 2, bw, bh)
+        return eye.lock_at(frame, box, name=name)
+
+    def track(self, eye, radius=24):
+        return eye.track_frame(self.grab(), radius=radius)
+
+
+def _eye_lock_at(self, frame, box, name="screen"):
+    x, y, w, h = [int(v) for v in box]
+    g = _to_gray(frame)
+    self._tmpl = g[y:y + h, x:x + w].copy()
+    self._box = [x, y, w, h]
+    self.lock = {"target": name, "mode": self.lock["mode"] if self.lock else "formal",
+                 "conf": 1.0, "ts": _now(), "depth": {}, "box": list(self._box)}
+    return dict(self.lock)
+
+
+def _eye_track_frame(self, frame, radius=24):
+    """在帧内跟踪已锁模板；相关度 < min_conf 视为干扰，不动锁定。"""
+    if getattr(self, "_tmpl", None) is None:
+        return {"tracked": False, "score": 0.0, "box": None}
+    g = _to_gray(frame)
+    x, y, w, h = self._box
+    score, nx, ny = _ncc_find(g, self._tmpl, x, y, radius=radius)
+    if score < self.min_conf:
+        return {"tracked": False, "score": float(score), "box": list(self._box)}
+    self._box = [int(nx), int(ny), int(w), int(h)]
+    if self.lock is not None:
+        self.lock["conf"] = float(score)
+        self.lock["box"] = list(self._box)
+    return {"tracked": True, "score": float(score), "box": list(self._box)}
+
+
+PeakEyePRO.lock_at = _eye_lock_at
+PeakEyePRO.track_frame = _eye_track_frame
+
+
+def _finger_move_to(self, x, y):
+    import ctypes
+    ctypes.windll.user32.SetCursorPos(int(x), int(y))
+    return True
+
+
+def _finger_click_at(self, x, y, button="left"):
+    """真实点击（Windows mouse_event）。"""
+    import ctypes
+    u = ctypes.windll.user32
+    u.SetCursorPos(int(x), int(y))
+    time.sleep(0.03)
+    down = 0x0002 if button == "left" else 0x0008
+    up = 0x0004 if button == "left" else 0x0010
+    u.mouse_event(down, 0, 0, 0, 0)
+    u.mouse_event(up, 0, 0, 0, 0)
+    return True
+
+
+def _finger_send_text(self, text):
+    """发送文字（SendInput + KEYEVENTF_UNICODE，不经剪贴板）。"""
+    import ctypes
+    from ctypes import wintypes
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD),
+                    ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                    ("dwExtraInfo", ctypes.c_void_p)]
+
+    class _U(ctypes.Union):
+        _fields_ = [("ki", KEYBDINPUT), ("pad", ctypes.c_byte * 32)]
+
+    class INPUT(ctypes.Structure):
+        _fields_ = [("type", wintypes.DWORD), ("u", _U)]
+
+    for ch in str(text):
+        for flags in (0x0004, 0x0006):   # KEYEVENTF_UNICODE / +KEYUP
+            inp = INPUT(type=1)
+            inp.u.ki.wVk = 0
+            inp.u.ki.wScan = ord(ch)
+            inp.u.ki.dwFlags = flags
+            inp.u.ki.time = 0
+            inp.u.ki.dwExtraInfo = None
+            ctypes.windll.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+    return len(str(text))
+
+
+AdaFinger.move_to = _finger_move_to
+AdaFinger.click_at = _finger_click_at
+AdaFinger.send_text = _finger_send_text
+
+
+def _hub_screen(self):
+    if not hasattr(self, "_screen"):
+        self._screen = ScreenWorld()
+    return self._screen
+
+
+def _hub_perceive_screen(self):
+    """抓屏 → Observation（带亮度/尺寸；不点击，安全）。"""
+    sw = self._screen if hasattr(self, "_screen") else self.screen
+    if not sw.available:
+        return Observation("vision", summary="屏幕抓取不可用（缺 Pillow）", locked=False)
+    frame = sw.grab()
+    g = _to_gray(frame)
+    return Observation("vision", target="screen",
+                       summary=f"屏幕 {g.shape[1]}x{g.shape[0]} 亮度 {g.mean():.0f}",
+                       confidence=1.0, locked=self.eye.state() is not None,
+                       detail={"shape": list(g.shape), "mean": float(g.mean())})
+
+
+PerceptionHub.screen = property(_hub_screen)
+PerceptionHub.perceive_screen = _hub_perceive_screen

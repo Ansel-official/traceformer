@@ -56,6 +56,22 @@ python tools/pipeline_metrics.py       # 五条验收指标
 
 ---
 
+
+## 感知组织（PerceptionHub · [`docs/48`](docs/48-perception.md)）
+
+| 模块 | 干什么 | 能力 |
+|---|---|---|
+| **PeakEye PRO** | 眼锁定 | 抓屏（Pillow）→ `lock_at(frame, box)` 锁区域 → `track_frame(frame)` 模板跟踪（NCC，低分=干扰不换锁）→ `query_eye()` |
+| **PeakEar PRO** | 耳锁定 | source / keyword / speaker 三种锁；`db < -60` 噪音过滤 |
+| **AdaFinger** | 手 | `move_to` / `click_at`（mouse_event）/ `send_text`（SendInput unicode）+ `act(perform, verify)` 可验证动作（没变重试）|
+| **FoxNose / Touch** | 嗅觉 / 触觉 | 接口占位 |
+| 双模式 | 锁定模式 | `formal` 锁得稳；`learning` 锁深层（`layer_report()` 拆 表面 / 背后 / 隐藏状态）|
+| 记忆接口 | | 每个 `Observation` 带 `tsc_required=True`；`to_memory_anchor()` 生成过程锚点 |
+
+`python tools/perception_demo.py` 可现场试（只读屏、不点击）。
+
+---
+
 ## 1. 六段主线 → 代码模块
 
 | 手稿 | 模块 | 产出物 |
@@ -69,6 +85,7 @@ python tools/pipeline_metrics.py       # 五条验收指标
 | §5 池本体 | [`modules/grid_memory.py`](traceformer/modules/grid_memory.py) | L2 环形 / L3 / L4 + 衰减 + 命中刷新 |
 | §6 版本化与预算 | [`traceformer/runtime.py`](traceformer/runtime.py) | `Profile{V1.0, V1.0.1}` + `TokenBudget` |
 | 总装线 | `TraceformerRuntime` | 一环扣一环的 `run_turn() → commit()` |
+| 感知组织 | [`traceformer/perception.py`](traceformer/perception.py) | PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose（[docs/48](docs/48-perception.md)）|
 
 分层依赖严格单向：`runtime → policy/guard/archiver → grid_memory → attention → torch`。
 
@@ -120,7 +137,7 @@ traceformer/
 ├── tools/p0_session.py   # P0 跨会话 L4 注入（docs/11）
 ├── tools/p1_realtext.py  # P1 真实文本 char-LM（docs/12）
 ├── tools/profile_step.py # 墙钟拆解 + 段长扫描（docs/13）
-├── tests/                # 101 条 unittest（无第三方依赖）
+├── tests/                # 211 条 unittest（24 个文件）（无第三方依赖）
 └── train_poc.py          # 显存/耗时对比脚本
 ```
 
@@ -131,7 +148,7 @@ traceformer/
 ```powershell
 cd traceformer
 
-# 单元测试：97 条，0.1 秒
+# 单元测试：211 条（24 个文件）
 & "E:\zephyr1\venv\Scripts\python.exe" -m unittest discover -s tests -t .
 
 # 端到端六段链路验证（CPU / 离线 / 不联网）

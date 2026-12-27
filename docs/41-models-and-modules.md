@@ -33,6 +33,10 @@
 | Aero Plasma Agent | `traceformer/agents.py`（AgentHub + 4 agents） |
 | 视觉 JEPA | `traceformer/vision.py` · `tools/train_vision.py` |
 | 听觉 JEPA | `traceformer/audio.py` · `tools/train_audio.py` |
+| 感知组织 PerceptionHub | `traceformer/perception.py` · `tools/perception_demo.py`（PeakEye PRO / PeakEar PRO / AdaFinger / FoxNose，docs/48）|
+| 意图模型 IntentMLP | `traceformer/intent_model.py` · `tools/train_intent_mlp.py` |
+| 对话桥接 DialogueBridge | `traceformer/bridge.py`（快照/注入，docs/45）|
+| 检索对比学习 | `traceformer/retrieval.py` · `traceformer/training/retrieval.py` |
 | 风眼预算 §6 | `traceformer/vision.py: FENGYAN / fengyan_budget` |
 | 多点并行生成 §3.2 | `tools/gen_321.py` |
 | 训练 | `tools/train_bpe.py --arch grid|transformer|trace` |

@@ -121,3 +121,57 @@ class TestHubMemoryAnchor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEyeScreenTracking(unittest.TestCase):
+    """真实后端（numpy 合成帧，不依赖显示器）。"""
+
+    @staticmethod
+    def _frame_with_block(pos, size=16):
+        import numpy as np
+        rng = np.random.default_rng(0)
+        img = rng.integers(0, 60, (120, 160, 3)).astype("uint8")
+        x, y = pos
+        yy, xx = np.mgrid[0:size, 0:size]
+        pat = (40 + 160 * (xx / size) + 60 * (yy / size)).astype("uint8")
+        img[y:y + size, x:x + size, 0] = pat
+        img[y:y + size, x:x + size, 1] = 255 - pat
+        img[y:y + size, x:x + size, 2] = pat // 2
+        return img
+
+    def test_lock_at_and_track_shifted(self):
+        from traceformer.perception import PeakEyePRO
+        eye = PeakEyePRO(min_conf=0.5)
+        f0 = self._frame_with_block((60, 40))
+        eye.lock_at(f0, (60, 40, 16, 16), name="blk")
+        f1 = self._frame_with_block((66, 44))
+        r = eye.track_frame(f1, radius=14)
+        self.assertTrue(r["tracked"])
+        self.assertGreater(r["score"], 0.5)
+        self.assertLessEqual(abs(r["box"][0] - 66), 3)
+        self.assertLessEqual(abs(r["box"][1] - 44), 3)
+
+    def test_track_returns_false_on_unrelated_frame(self):
+        import numpy as np
+        from traceformer.perception import PeakEyePRO
+        eye = PeakEyePRO(min_conf=0.6)
+        eye.lock_at(self._frame_with_block((60, 40)), (60, 40, 16, 16))
+        rng = np.random.default_rng(7)
+        noise = rng.integers(0, 255, (120, 160, 3)).astype("uint8")
+        r = eye.track_frame(noise, radius=10)
+        self.assertFalse(r["tracked"])
+        self.assertEqual(r["box"], [60, 40, 16, 16])
+
+    def test_screen_world_has_grab(self):
+        from traceformer.perception import ScreenWorld
+        sw = ScreenWorld()
+        self.assertTrue(hasattr(sw, "grab"))
+        self.assertTrue(hasattr(sw, "lock_region"))
+
+
+class TestFingerRealBackends(unittest.TestCase):
+    def test_methods_exist(self):
+        from traceformer.perception import AdaFinger
+        f = AdaFinger()
+        for m in ("move_to", "click_at", "send_text"):
+            self.assertTrue(callable(getattr(f, m, None)))
