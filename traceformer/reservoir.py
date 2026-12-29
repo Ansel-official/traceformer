@@ -85,10 +85,15 @@ class ParamReservoir:
     def search(self, query: str, k: int = 3) -> List[SkillPack]:
         """关键词/标签匹配，按“匹配度 + utility”排序。"""
         q = self._tokens(query)
+        qs = str(query).lower()
         scored = []
         for p in self._packs.values():
             toks = set(p.tags) | self._tokens(p.name)
             overlap = len(q & toks) if q else 0
+            if q and overlap == 0:  # 子串兜底：query 与 tag/name 互相包含也算命中
+                for t in toks:
+                    if t and (t in qs or qs in t):
+                        overlap += 1
             score = overlap * 2.0 + p.utility
             if overlap > 0 or not q:
                 scored.append((score, p))
