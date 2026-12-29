@@ -56,7 +56,7 @@ def handle(app: dict, method: str, path: str, body: dict | None = None) -> tuple
         mods = ["moe_master", "tsc"]
         if app.get("hub") is not None:
             mods.append("perception")
-        return 200, {"status": "ok", "modules": mods,
+        return 200, {"status": "ok", "license": "TAAL v1.0 (No-Anthropic)", "modules": mods,
                      "ts": time.strftime("%Y-%m-%d %H:%M:%S")}
 
     if path == "/experts" and method == "GET":
