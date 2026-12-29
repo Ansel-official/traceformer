@@ -1,10 +1,11 @@
 # 计算机安全体检
 
-时间：2026-12-29 12:42
+时间：2026-12-29 12:48
 
 | 检查 | 结果 | 详情 |
 |---|---|---|
 | Windows Defender 实时防护 | PASS | AntivirusEnabled : True RealTimeProtectionEnabled : True AntivirusSignatureLastUpdated : 2026/12/29 5:32:24 |
+| PUA（潜在不受欢迎应用）防护 | PASS | PUAProtection=1（开） |
 | 防火墙（域/专用/公用） | PASS | Domain     True; Private    True; Public     True |
 | 监听端口 | PASS | listening=10000,11434,135,13508,139,19991,26405,27015,27036,35783,4001,42050,4301,4310,445,4709,49664,49665,49666,49667 / exposed=135,19991,27036,445,49664,4966 |
 | 密钥泄漏扫描（代码/文档） | PASS | 未发现 |

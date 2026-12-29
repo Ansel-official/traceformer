@@ -49,6 +49,12 @@ def check_defender() -> tuple[bool, str]:
     return ok, detail
 
 
+def check_pua() -> tuple[bool, str]:
+    out = sh("(Get-MpPreference).PUAProtection")
+    ok = out.strip().splitlines()[-1].strip() == "1" if out.strip() else False
+    return ok, ("PUAProtection=1（开）" if ok else "PUAProtection=0（未开）")
+
+
 def check_firewall() -> tuple[bool, str]:
     out = sh("Get-NetFirewallProfile | Select-Object Name,Enabled | Format-Table -HideTableHeaders")
     lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
@@ -122,6 +128,7 @@ def main() -> int:
     args = ap.parse_args()
     checks = [
         ("Windows Defender 实时防护", check_defender()),
+        ("PUA（潜在不受欢迎应用）防护", check_pua()),
         ("防火墙（域/专用/公用）", check_firewall()),
         ("监听端口", check_listening()),
         ("密钥泄漏扫描（代码/文档）", scan_secrets()),
