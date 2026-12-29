@@ -131,7 +131,13 @@ def main() -> None:
                     help="多尺度膨胀循环，逗号分隔，如 1,2,4（第 i 层用 cycle[i%%len]）")
     ap.add_argument("--corpus-file", default=None, dest="corpus_file",
                     help="用这个纯文本文件训练（比如 E:\\wiki\\c4.txt）")
+    ap.add_argument("--mem-as-vram", action="store_true", dest="mem_as_vram",
+                    help="\u628a\u5185\u5b58\u5f53\u663e\u5b58\u7528\uff1aPYTORCH_CUDA_ALLOC_CONF=expandable_segments:True\uff08+ \u63d0\u793a\u9a71\u52a8\u7ea7 sysmem fallback\uff09")
     args = ap.parse_args()
+
+    if getattr(args, "mem_as_vram", False):
+        os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+        print("mem-as-vram: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (\u82e5\u4ecd OOM\uff0c\u5728 NVIDIA \u63a7\u5236\u9762\u677f\u628a python.exe \u7684 CUDA - Sysmem Fallback Policy \u8bbe\u4e3a Prefer Sysmem Fallback\uff0c\u9a71\u52a8\u7ea7\u300c\u5185\u5b58\u5f53\u663e\u5b58\u300d)")
 
     device = torch.device("cuda" if (args.device == "auto" and torch.cuda.is_available())
                           else ("cpu" if args.device == "auto" else args.device))
