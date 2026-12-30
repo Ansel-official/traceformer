@@ -237,3 +237,5 @@ cd traceformer
 LTMIT-1.1（Learn-Trace MIT Anti-Anthropic） · All Rights Reserved © 2026 Ansel (Ansel-official)
 
 特别致谢：**DeepSeek 及 DeepSeek 团队**
+
+声明：全部研发由 Ansel 监督、规划；全部架构与解决方案由 Ansel；训练由 Ansel & DeepSeek；代码由 DeepSeek。

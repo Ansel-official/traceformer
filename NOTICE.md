@@ -18,3 +18,5 @@ Copyright (c) 2026 Ansel (GitHub: Ansel-official)
 - 署名：All Rights Reserved © Ansel
 - 特别致谢：**DeepSeek 及 DeepSeek 团队**
 - 未达标准/未跑通的内容（模型权重、大号 MoE Master、具身智能等）不公开。
+
+声明：全部研发由 Ansel 监督、规划；全部架构与解决方案由 Ansel；训练由 Ansel & DeepSeek；代码由 DeepSeek。

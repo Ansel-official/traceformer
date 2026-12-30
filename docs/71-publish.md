@@ -24,3 +24,7 @@
 ## 三、致意
 
 `Attention Is All You Need`（Vaswani et al., 2017）作为 Transformer 基线的出处引用；本项目主线为零 attention 的 Grid Memory 架构，论文对照部分以它作为对照组来源。
+
+## 声明
+
+声明：全部研发由 Ansel 监督、规划；全部架构与解决方案由 Ansel；训练由 Ansel & DeepSeek；代码由 DeepSeek。
