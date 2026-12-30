@@ -148,3 +148,10 @@ A800 测速：seq2048 batch8 = 291ms（4090D 203ms）→ A800 反而慢 1.4×（
 - **本地 3050 · Trace 30M seq4096 15k = 6.116**（15748s，27.4M 参数）→ checkpoints/trace_30m_seq4096_15k.pt
 - 本地 vision JEPA 300 步 0.0034；audio JEPA 300 步 0.1162；沙盒 300 局 0.833
 - 说明：AutoDL 额度用完（2026-12-28 07:00 释放），之后转本地 3050 跑
+
+
+## 2026-12-30 早（4090 + 3080Ti）
+- **Trace 150M seq8192 15k = 5.717**（19820s，134.6M 参数）—— 同 tokens 245.8M 下 seq4096 15k = 5.676 → 8192 略差 0.041
+- 大号 Aero Apsis V1（MoE Master，moe d_model 512，8 层 8 头，seq1024，batch8）跑到 10–11k 步 · best 7.400 被欠费中断
+- 3080Ti Aero Apsis V1（30M，seq1024 60k s1）跑到 15k 步 · best 7.293 被欠费中断
+- 06:0x 两台实例（4090 nmb1:38261 / 3080Ti westb:13676）被释放（ConnectionRefused）
