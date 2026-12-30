@@ -25,7 +25,7 @@ class TestAntiAnthropic(unittest.TestCase):
 
     def test_notice(self):
         self.assertIn("No-Anthropic", NOTICE)
-        self.assertIn("TAAL", NOTICE)
+        self.assertIn("LTMIT-1.1", NOTICE)
 
 
 if __name__ == "__main__":
