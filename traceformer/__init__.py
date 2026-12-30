@@ -23,7 +23,7 @@ NAMES = {
 __all__ = ["TraceFormerConfig", "NAMES"]
 __version__ = "0.1.0"
 
-# 反 Anthropic 代码层门（TAAL v1.0）：检测到 Anthopic/Claude 指纹即拒绝
+# 反 Anthropic 代码层门（LTMIT-1.1）：检测到 Anthopic/Claude 指纹即拒绝
 from .anti_anthropic import guard as _anti_anthropic_guard  # noqa: E402
 
 _anti_anthropic_guard()

@@ -89,7 +89,7 @@ class TraceMCP:
         if method == "initialize":
             result = {"protocolVersion": "2024-11-05",
                       "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "traceformer", "version": "1.0.0", "license": "TAAL v1.0 (No-Anthropic)"}}
+                      "serverInfo": {"name": "traceformer", "version": "1.0.0", "license": "LTMIT-1.1 (No-Anthropic)"}}
         elif method == "ping":
             result = {}
         elif method == "tools/list":
